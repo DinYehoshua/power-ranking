@@ -32,3 +32,12 @@ go.work.sum
 # Editor/IDE
 # .idea/
 # .vscode/
+
+# Local Python environments and caches
+venv/
+.venv/
+__pycache__/
+*.py[cod]
+
+# macOS metadata
+.DS_Store
