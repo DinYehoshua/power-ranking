@@ -7,227 +7,164 @@ A parallel batch-processing wrapper for render_flag.py that processes
 all SVG flags through the distressed flag engine.
 
 Usage:
-    python batch_process.py
+    python3 batch_process.py
+    python3 batch_process.py --input-dir flags/svg --output-dir output/flags --workers 4
 
-Configuration:
-    Edit the constants at the top of this file to adjust paths and settings.
-
-Author: Technical Artist Pipeline
-Version: 1.0.0
+Paths default to this repository's layout, relative to this file, so the
+script works from any working directory and on any machine.
 """
 
-import os
-import sys
+import argparse
 import subprocess
-from pathlib import Path
+import sys
 from concurrent.futures import ProcessPoolExecutor, as_completed
+from pathlib import Path
 from typing import Tuple
 
-try:
-    from tqdm import tqdm
-except ImportError:
-    print("[ERROR] tqdm not installed. Run: pip install tqdm")
-    sys.exit(1)
-
-
-# =============================================================================
-# CONFIGURATION
-# =============================================================================
-
-# Directory containing input SVG flags
-INPUT_DIR = Path("/Users/i547928/dev/private/power-ranking/flags/svg")
-
-# Directory for processed PNG output
-OUTPUT_DIR = Path("/Users/i547928/dev/private/power-ranking/flags/png_ready")
-
-# Path to the grunge/parchment texture
-TEXTURE_PATH = Path("/Users/i547928/dev/private/power-ranking/grunge_texture.jpg")
-
-# Path to the render_flag.py script
-RENDER_SCRIPT = Path("/Users/i547928/dev/private/power-ranking/render_flag.py")
-
-# Path to Python interpreter in venv
-PYTHON_PATH = Path("/Users/i547928/dev/private/power-ranking/venv/bin/python3")
-
-# Number of parallel workers (None = use all CPU cores)
-MAX_WORKERS = None
-
-# File extensions to process
+REPO_ROOT = Path(__file__).resolve().parent
 INPUT_EXTENSIONS = {".svg", ".png", ".jpg", ".jpeg"}
 
 
-# =============================================================================
-# PROCESSING FUNCTIONS
-# =============================================================================
+def parse_arguments() -> argparse.Namespace:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--input-dir",
+        type=Path,
+        default=REPO_ROOT / "flags" / "svg",
+        help="Directory containing input flag files (default: flags/svg)",
+    )
+    parser.add_argument(
+        "--output-dir",
+        type=Path,
+        default=REPO_ROOT / "flags" / "png_ready",
+        help="Directory for processed PNG output (default: flags/png_ready)",
+    )
+    parser.add_argument(
+        "--texture",
+        type=Path,
+        default=REPO_ROOT / "grunge_texture.jpg",
+        help="Path to the grunge/parchment texture (default: grunge_texture.jpg)",
+    )
+    parser.add_argument(
+        "--render-script",
+        type=Path,
+        default=REPO_ROOT / "render_flag.py",
+        help="Path to render_flag.py (default: alongside this script)",
+    )
+    parser.add_argument(
+        "--python",
+        default=sys.executable,
+        help="Python interpreter for render_flag.py (default: current interpreter)",
+    )
+    parser.add_argument(
+        "--workers",
+        type=int,
+        default=None,
+        help="Parallel workers (default: all CPU cores)",
+    )
+    return parser.parse_args()
 
-def process_single_flag(input_path: Path, output_path: Path, texture_path: Path) -> Tuple[str, bool, str]:
-    """
-    Process a single flag image through render_flag.py.
 
-    Args:
-        input_path: Path to input flag file.
-        output_path: Path for output PNG file.
-        texture_path: Path to grunge texture.
-
-    Returns:
-        Tuple of (filename, success, message)
-    """
-    filename = input_path.name
-
+def process_single_flag(
+    input_path: Path,
+    output_path: Path,
+    texture_path: Path,
+    render_script: Path,
+    python_path: str,
+) -> Tuple[str, bool, str]:
+    """Process one flag through render_flag.py. Returns (name, ok, message)."""
+    cmd = [
+        python_path,
+        str(render_script),
+        "--input", str(input_path),
+        "--output", str(output_path),
+        "--texture", str(texture_path),
+    ]
     try:
-        # Build command
-        cmd = [
-            str(PYTHON_PATH),
-            str(RENDER_SCRIPT),
-            "--input", str(input_path),
-            "--output", str(output_path),
-            "--texture", str(texture_path),
-        ]
-
-        # Execute render_flag.py as subprocess
-        result = subprocess.run(
-            cmd,
-            capture_output=True,
-            text=True,
-            timeout=300  # 5 minute timeout per flag
-        )
-
-        if result.returncode == 0:
-            return (filename, True, "OK")
-        else:
-            # Extract error message from stderr
-            error_msg = result.stderr.strip().split('\n')[-1] if result.stderr else "Unknown error"
-            return (filename, False, error_msg)
-
+        result = subprocess.run(cmd, capture_output=True, text=True, timeout=300)
     except subprocess.TimeoutExpired:
-        return (filename, False, "Timeout (exceeded 5 minutes)")
-    except Exception as e:
-        return (filename, False, str(e))
+        return (input_path.name, False, "Timeout (exceeded 5 minutes)")
+    except Exception as e:  # noqa: BLE001 - reported per file, batch continues
+        return (input_path.name, False, str(e))
+
+    if result.returncode == 0:
+        return (input_path.name, True, "OK")
+    error_msg = result.stderr.strip().split("\n")[-1] if result.stderr else "Unknown error"
+    return (input_path.name, False, error_msg)
 
 
 def get_output_path(input_path: Path, output_dir: Path) -> Path:
-    """
-    Generate output path, converting any input extension to .png.
-
-    Args:
-        input_path: Input file path.
-        output_dir: Output directory.
-
-    Returns:
-        Output path with .png extension.
-    """
-    # Keep the base name, change extension to .png
+    """Output path for an input flag, with the extension changed to .png."""
     return output_dir / f"{input_path.stem}.png"
 
 
 def collect_input_files(input_dir: Path) -> list:
-    """
-    Collect all processable image files from input directory.
-
-    Args:
-        input_dir: Directory to scan.
-
-    Returns:
-        List of Path objects for input files.
-    """
-    files = []
-    for ext in INPUT_EXTENSIONS:
-        files.extend(input_dir.glob(f"*{ext}"))
-        files.extend(input_dir.glob(f"*{ext.upper()}"))
-    return sorted(set(files))
+    """All processable flag files in a directory, sorted by name."""
+    return sorted(
+        (
+            path
+            for path in input_dir.iterdir()
+            if path.is_file() and path.suffix.lower() in INPUT_EXTENSIONS
+        ),
+        key=lambda path: path.name.lower(),
+    )
 
 
-# =============================================================================
-# MAIN BATCH PROCESSOR
-# =============================================================================
+def main() -> int:
+    args = parse_arguments()
 
-def main():
-    """Main batch processing function."""
-    print("\n" + "=" * 65)
-    print("BATCH FLAG PROCESSOR v1.0")
-    print("Parallel Distressed Flag Generation")
-    print("=" * 65 + "\n")
+    for label, path in (
+        ("Input directory", args.input_dir),
+        ("Texture file", args.texture),
+        ("Render script", args.render_script),
+    ):
+        if not path.exists():
+            print(f"[ERROR] {label} not found: {path}")
+            return 1
 
-    # Validate paths
-    if not INPUT_DIR.exists():
-        print(f"[ERROR] Input directory not found: {INPUT_DIR}")
-        sys.exit(1)
-
-    if not TEXTURE_PATH.exists():
-        print(f"[ERROR] Texture file not found: {TEXTURE_PATH}")
-        sys.exit(1)
-
-    if not RENDER_SCRIPT.exists():
-        print(f"[ERROR] Render script not found: {RENDER_SCRIPT}")
-        sys.exit(1)
-
-    if not PYTHON_PATH.exists():
-        print(f"[ERROR] Python interpreter not found: {PYTHON_PATH}")
-        sys.exit(1)
-
-    # Create output directory if needed
-    OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
-
-    # Collect input files
-    input_files = collect_input_files(INPUT_DIR)
-
+    args.output_dir.mkdir(parents=True, exist_ok=True)
+    input_files = collect_input_files(args.input_dir)
     if not input_files:
-        print(f"[ERROR] No image files found in: {INPUT_DIR}")
-        sys.exit(1)
+        print(f"[ERROR] No image files found in: {args.input_dir}")
+        return 1
 
-    print(f"[CONFIG] Input directory:  {INPUT_DIR}")
-    print(f"[CONFIG] Output directory: {OUTPUT_DIR}")
-    print(f"[CONFIG] Texture file:     {TEXTURE_PATH}")
+    print(f"[CONFIG] Input directory:  {args.input_dir}")
+    print(f"[CONFIG] Output directory: {args.output_dir}")
+    print(f"[CONFIG] Texture file:     {args.texture}")
     print(f"[CONFIG] Files to process: {len(input_files)}")
-    print(f"[CONFIG] Max workers:      {MAX_WORKERS or 'auto (all cores)'}")
-    print()
+    print(f"[CONFIG] Workers:          {args.workers or 'auto (all cores)'}")
 
-    # Track results
     successful = []
     failed = []
-
-    # Process in parallel with progress bar
-    with ProcessPoolExecutor(max_workers=MAX_WORKERS) as executor:
-        # Submit all tasks
-        future_to_file = {
+    with ProcessPoolExecutor(max_workers=args.workers) as executor:
+        futures = {
             executor.submit(
                 process_single_flag,
                 input_path,
-                get_output_path(input_path, OUTPUT_DIR),
-                TEXTURE_PATH
+                get_output_path(input_path, args.output_dir),
+                args.texture,
+                args.render_script,
+                args.python,
             ): input_path
             for input_path in input_files
         }
+        for done, future in enumerate(as_completed(futures), start=1):
+            filename, success, message = future.result()
+            if success:
+                successful.append(filename)
+            else:
+                failed.append((filename, message))
+            print(f"\r[{done}/{len(input_files)}] {filename}", end="", flush=True)
+    print()
 
-        # Process completed tasks with progress bar
-        with tqdm(total=len(input_files), desc="Processing flags", unit="flag") as pbar:
-            for future in as_completed(future_to_file):
-                filename, success, message = future.result()
-
-                if success:
-                    successful.append(filename)
-                    pbar.set_postfix_str(f"✓ {filename}")
-                else:
-                    failed.append((filename, message))
-                    pbar.set_postfix_str(f"✗ {filename}")
-
-                pbar.update(1)
-
-    # Print summary
-    print("\n" + "=" * 65)
-    print("BATCH PROCESSING COMPLETE")
-    print("=" * 65)
-    print(f"\n[SUMMARY] Total:      {len(input_files)}")
+    print(f"[SUMMARY] Total:      {len(input_files)}")
     print(f"[SUMMARY] Successful: {len(successful)}")
     print(f"[SUMMARY] Failed:     {len(failed)}")
+    for filename, error in sorted(failed):
+        print(f"  - {filename}: {error}")
 
-    if failed:
-        print("\n[FAILED FILES]")
-        for filename, error in failed:
-            print(f"  - {filename}: {error}")
-
-    print()
+    return 1 if failed else 0
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

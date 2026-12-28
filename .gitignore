@@ -41,3 +41,12 @@ __pycache__/
 
 # macOS metadata
 .DS_Store
+
+# Generated flag output and QA artifacts
+output/
+distressed/
+qa/artifacts/
+
+# Local environment
+.env.*
+!.env.example

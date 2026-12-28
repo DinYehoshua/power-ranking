@@ -84,7 +84,7 @@ def parse_arguments():
     parser.add_argument("--contrast-boost", type=float, default=DEFAULT_CONTRAST_BOOST)
     parser.add_argument("--saturation-boost", type=float, default=DEFAULT_SATURATION_BOOST)
     parser.add_argument("--brightness-boost", type=float, default=DEFAULT_BRIGHTNESS_BOOST,
-                        help="Gentle midtone brightness lift (default: 1.06)")
+                        help="Gentle midtone brightness lift (default: 1.11)")
 
     # Texture controls
     parser.add_argument("--texture-opacity", type=float, default=DEFAULT_TEXTURE_OPACITY)
@@ -99,7 +99,7 @@ def parse_arguments():
     parser.add_argument("--grid-opacity", type=float, default=DEFAULT_GRID_OPACITY,
                         help="Stealth pattern grid opacity (default: 0.03)")
     parser.add_argument("--corner-opacity", type=float, default=DEFAULT_CORNER_OPACITY,
-                        help="Corner watermark opacity (default: 0.18)")
+                        help="Corner watermark opacity (default: 0.7)")
     parser.add_argument("--no-watermark", action="store_true",
                         help="Disable all watermarks (not recommended)")
 
