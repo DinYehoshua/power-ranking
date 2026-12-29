@@ -64,7 +64,7 @@ func TestHomeRendersZonesWithoutScores(t *testing.T) {
 		"On the Edge", "Rock Bottom",
 		"The five failing states of the week", "Sample edition",
 		"New in Top 10", `loading="lazy"`,
-		"Which country holds the power right now?",
+		"The countries holding power right now.",
 	} {
 		if !strings.Contains(body, want) {
 			t.Errorf("home missing %q", want)

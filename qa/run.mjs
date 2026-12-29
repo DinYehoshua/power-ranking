@@ -18,6 +18,7 @@
 //   - screenshots are per zone (zone-*.png), not one long full page,
 //     including zone-masthead-tabs.png (header + tabs + masthead)
 //   - Knocking on the Door is two deliberate rows, 2 over 3, on phone
+//   - main title is a one-line statement, no question mark
 // Screenshots land in QA_OUT (default qa/artifacts). Exits 1 on any failure.
 //
 // Usage: cd qa && npm install && npm run qa
@@ -98,7 +99,18 @@ async function checkPage(browser, viewport, urlPath, label) {
       const row = knockingRows.find((r) => Math.abs(r.top - top) <= 2);
       if (row) row.count++; else knockingRows.push({ top, count: 1 });
     }
+    const h1 = document.querySelector(".masthead h1");
+    const h1Style = h1 ? getComputedStyle(h1) : null;
     return {
+      h1Text: h1 ? h1.textContent.trim() : "",
+      // Text-node height only: the h1::after engraved rule is decoration.
+      h1Lines: (() => {
+        if (!h1 || !h1Style || !h1.firstChild) return null;
+        const range = document.createRange();
+        range.selectNodeContents(h1);
+        return range.getBoundingClientRect().height /
+          parseFloat(h1Style.lineHeight);
+      })(),
       knockingRows: knockingRows.map((r) => r.count),
       tabTops: tabs.map((t) => Math.round(t.getBoundingClientRect().top)),
       tabCount: tabs.length,
@@ -210,7 +222,7 @@ async function main() {
       }
       for (const want of ["TOP 10", "KNOCKING ON THE DOOR", "THE CHASING PACK",
         "ON THE EDGE", "ROCK BOTTOM", "five failing states of the week",
-        "Which country holds the power right now?"]) {
+        "The countries holding power right now."]) {
         if (!r.text.includes(want)) failures.push(`${tag}: missing section "${want}"`);
       }
       for (const banned of ["THE MIDDLE", "UNDER PRESSURE", "hottest"]) {
@@ -230,6 +242,11 @@ async function main() {
       if (r.viewport.startsWith("phone") &&
           JSON.stringify(r.knockingRows) !== "[2,3]") {
         failures.push(`${tag}: Knocking rows ${JSON.stringify(r.knockingRows)}, want [2,3]`);
+      }
+      // Main title: one line, statement not question (Din 2026-12-30).
+      if (r.h1Text.includes("?")) failures.push(`${tag}: title is a question: ${r.h1Text}`);
+      if (r.viewport.startsWith("phone") && (r.h1Lines === null || r.h1Lines > 1.3)) {
+        failures.push(`${tag}: title wraps (${r.h1Lines} lines)`);
       }
       if (!r.aboutAfterRock) failures.push(`${tag}: explanation not below Rock Bottom`);
       // Flag treatment F presentation (CSS approximation until the

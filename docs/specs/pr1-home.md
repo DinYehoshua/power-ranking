@@ -13,7 +13,8 @@ title/numerals.
 Revised 2026-12-30 per Din's review of the first cut:
 
 - Tabs are a single bar on one row (no round pills, no wrapping).
-- Subtitle asks which country holds the power right now — no "hottest".
+- Main title is a one-line statement — "The countries holding power
+  right now." — no question, no "hottest".
 - No intro paragraph up top: the #1 hero is immediate; the explanation
   ("How to read this") sits at the bottom, below Rock Bottom.
 - No Middle / Under Pressure buckets: home focuses on the Top 15,
@@ -62,9 +63,10 @@ yet.
 | 9 | Flag treatment F presentation: border 0, transparent background, no box-shadow, drop-shadow present | QA harness computed-style assertion | see PR |
 | 10 | Screenshots per zone (`zone-*.png`, incl. `zone-masthead-tabs.png`) + 3 phone sizes + desktop; no long full-page shot | QA artifacts | see PR |
 | 11 | Knocking on the Door rows are [2,3] at phone widths | QA harness row-count assertion | see PR |
-| 12 | Transparent-flag script exists with README run instructions; `--help` works without cairosvg installed | `tools/flags/` | see PR |
+| 12 | Main title one line at phone widths, statement not question (no "?") | QA harness h1 assertion | see PR |
+| 13 | Transparent-flag script exists with README run instructions; `--help` works without cairosvg installed | `tools/flags/` | see PR |
 
-Din's review comments become permanent generic QA checks (criteria 7–11),
+Din's review comments become permanent generic QA checks (criteria 7–12),
 so the same note never has to be given twice.
 
 ## Out of scope
@@ -78,3 +80,8 @@ Per-zone screenshots and QA output attached to the PR. Not verified:
 real-device touch/safe-area (no fixed chrome; Din's phone check on
 merge); transparent flag assets pending (CSS approximation documented
 above).
+
+Design line (Din 2026-12-30): colonial era / Age of Empires inspired —
+aged paper, engraved double rules, brass and sepia, cartographic
+ornaments, serif display — applied tastefully to masthead, tab bar and
+section rules without hurting readability or the immediate hero.
