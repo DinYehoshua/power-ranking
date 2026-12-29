@@ -1,0 +1,6 @@
+# Flag pipeline only. CairoSVG also needs the system Cairo library
+# (for example: brew install cairo on macOS, apt install libcairo2 on Debian/Ubuntu).
+Pillow>=9.0.0
+numpy>=1.21.0
+scipy>=1.7.0
+cairosvg>=2.5.0
