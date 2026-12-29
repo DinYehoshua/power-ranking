@@ -2,7 +2,10 @@
 """Audit the committed flag derivatives against the PR0 acceptance limits.
 
 Every served flag must be frame C (exact 3:2) and within its size budget:
-480px <= 25 KB, 960px <= 80 KB, thumbnails (160/240px) <= 15 KB.
+480px <= 50 KB (plan card budget), 960px <= 160 KB (hero),
+thumbnails (160/240px) <= 15 KB. Budgets relaxed by Din's decision
+2026-12-29: the home page is light (Top 10 + contenders + Red Zone),
+so detailed flags keep their quality; revisit only if weight bites.
 Prints per-size counts, max/mean bytes and every violation; exits 1 if any
 file violates dimensions or budget, or if a size is missing for a flag.
 
@@ -20,8 +23,8 @@ FLAGS_DIR = ROOT / "web" / "static" / "flags"
 
 # width -> (expected height, max bytes)
 LIMITS = {
-    960: (640, 80_000),
-    480: (320, 25_000),
+    960: (640, 160_000),
+    480: (320, 50_000),
     240: (160, 15_000),
     160: (107, 15_000),  # 160*2/3 = 106.67; generator rounds to 107
 }
