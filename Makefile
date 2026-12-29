@@ -1,4 +1,16 @@
-.PHONY: test audit check render-one batch derivatives
+.PHONY: run build vet go-test test audit check render-one batch derivatives thumbnails audit-derivatives qa
+
+run:
+	go run .
+
+build:
+	go build -o power-ranking .
+
+vet:
+	go vet ./...
+
+go-test:
+	go test ./...
 
 test:
 	python3 -m unittest discover -s tests -v
@@ -6,8 +18,8 @@ test:
 audit:
 	python3 tools/audit_assets.py
 
-check: test
-	python3 -m compileall -q render_flag.py batch_process.py tools tests
+check: vet go-test test
+	python3 -m compileall -q tools tests
 
 # Example: make render-one CODE=il
 render-one:
@@ -19,3 +31,12 @@ batch:
 
 derivatives:
 	python3 tools/make_web_derivatives.py
+
+thumbnails:
+	python3 tools/make_thumbnails.py
+
+audit-derivatives:
+	python3 tools/audit_derivatives.py
+
+qa:
+	cd qa && npm install && npm run qa

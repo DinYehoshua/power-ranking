@@ -3,6 +3,25 @@
 Settled decisions, newest first. Proposals that are not yet approved do not
 belong here; they live in the PR or conversation that proposed them.
 
+## 2026-12-29 — Home section names and flag treatment
+
+- **Rock Bottom.** The exact bottom five are named Rock Bottom (subtitle:
+  "the five failing states of the week"), superseding Red Zone. The
+  section breaks editorially with a large serif title and rules on the
+  same paper background; no tinted fill. Numerals are true ranks from
+  the end (of 170 ranked entities, the worst shows 170).
+- **The Chasing Pack.** The chips section below the five close
+  contenders covers roughly ranks 16-24 — a respectable top section,
+  not the true middle — so it is named The Chasing Pack, at most three
+  rows of flag-and-name chips.
+- **Transparent flags (treatment F).** Flags are presented with a
+  transparent background and a uniform subtle shadow that follows the
+  flag's shape; the shadow is the frame. This supersedes frame
+  treatment C below, whose blurred backdrop looked unpleasant in a real
+  grid. Production derivatives clip the weathering to the flag shape
+  via an alpha mask from the source SVG; the corner watermark is
+  dropped.
+
 ## 2026-12-28 — Flag frames and asset storage
 
 - **Frame treatment C.** Every flag is presented in a fixed 3:2 frame: a

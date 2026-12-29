@@ -1,0 +1,1 @@
+{"description":"Playwright QA harness (dev-only; the app itself has no Node dependency).","devDependencies":{"playwright-core":"^1.57.0"},"name":"power-ranking-qa","private":true,"scripts":{"qa":"node run.mjs"},"type":"module"}
