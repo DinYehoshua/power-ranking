@@ -29,7 +29,7 @@ type Entry struct {
 type Section struct {
 	Title    string
 	Subtitle string
-	Kind     string // hero | cards | trio | chips | bucket | edge | rock
+	Kind     string // hero | cards | trio | knocking | chips | rock
 	Entries  []Entry
 }
 
@@ -51,7 +51,7 @@ func (e Edition) sections() []Section {
 		{Title: "Top 10", Kind: "hero", Entries: e.Entries[0:1]},
 		{Kind: "cards", Entries: e.Entries[1:7]},
 		{Kind: "trio", Entries: e.Entries[7:10]},
-		{Title: "Knocking on the Door", Subtitle: "Five countries a good week away from the Top 10", Kind: "chips", Entries: alpha(e.Entries[10:15])},
+		{Title: "Knocking on the Door", Subtitle: "Five countries a good week away from the Top 10", Kind: "knocking", Entries: alpha(e.Entries[10:15])},
 		{Title: "The Chasing Pack", Subtitle: "Close behind, in no particular order", Kind: "chips", Entries: alpha(e.Entries[15:24])},
 		{Title: "On the Edge", Subtitle: "One bad week from Rock Bottom", Kind: "chips", Entries: alpha(e.Entries[n-10 : n-5])},
 		{Title: "Rock Bottom", Subtitle: "The five failing states of the week", Kind: "rock", Entries: e.Entries[n-5:]},

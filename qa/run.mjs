@@ -15,7 +15,9 @@
 //   - flag treatment F presentation: no border/plate/box-shadow frame,
 //     shape-following drop-shadow, transparent background
 //   - no Middle/Under Pressure buckets on home
-//   - screenshots are per zone (zone-*.png), not one long full page
+//   - screenshots are per zone (zone-*.png), not one long full page,
+//     including zone-masthead-tabs.png (header + tabs + masthead)
+//   - Knocking on the Door is two deliberate rows, 2 over 3, on phone
 // Screenshots land in QA_OUT (default qa/artifacts). Exits 1 on any failure.
 //
 // Usage: cd qa && npm install && npm run qa
@@ -89,7 +91,15 @@ async function checkPage(browser, viewport, urlPath, label) {
     const flagStyle = flag ? getComputedStyle(flag) : null;
     const about = document.querySelector(".about");
     const rock = document.querySelector(".rock");
+    const knockingChips = [...document.querySelectorAll(".chips-knocking .chip")];
+    const knockingRows = [];
+    for (const chip of knockingChips) {
+      const top = Math.round(chip.getBoundingClientRect().top);
+      const row = knockingRows.find((r) => Math.abs(r.top - top) <= 2);
+      if (row) row.count++; else knockingRows.push({ top, count: 1 });
+    }
     return {
+      knockingRows: knockingRows.map((r) => r.count),
       tabTops: tabs.map((t) => Math.round(t.getBoundingClientRect().top)),
       tabCount: tabs.length,
       heroTop: hero ? Math.round(hero.getBoundingClientRect().top + window.scrollY) : null,
@@ -122,6 +132,15 @@ async function checkPage(browser, viewport, urlPath, label) {
       window.scrollTo(0, 0);
     });
     await page.waitForTimeout(800);
+    // Masthead + tabs zone (Din 2026-12-30): header through masthead.
+    const mastheadBottom = await page.evaluate(() => {
+      const m = document.querySelector(".masthead");
+      return m ? Math.ceil(m.getBoundingClientRect().bottom + window.scrollY) : 300;
+    });
+    await page.screenshot({
+      path: path.join(outDir, "zone-masthead-tabs.png"),
+      clip: { x: 0, y: 0, width: viewport.width, height: mastheadBottom },
+    });
     const zones = await page.$$("[data-zone]");
     for (const zone of zones) {
       const name = await zone.evaluate((el) =>
@@ -206,6 +225,11 @@ async function main() {
       // No intro before #1: hero begins within the first viewport.
       if (r.heroTop === null || r.heroTop > r.viewportHeight * 0.6) {
         failures.push(`${tag}: hero starts too low (${r.heroTop}px) — intro creep?`);
+      }
+      // Knocking on the Door: rows of 2 then 3 at phone widths.
+      if (r.viewport.startsWith("phone") &&
+          JSON.stringify(r.knockingRows) !== "[2,3]") {
+        failures.push(`${tag}: Knocking rows ${JSON.stringify(r.knockingRows)}, want [2,3]`);
       }
       if (!r.aboutAfterRock) failures.push(`${tag}: explanation not below Rock Bottom`);
       // Flag treatment F presentation (CSS approximation until the

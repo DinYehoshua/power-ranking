@@ -99,6 +99,19 @@ main { max-width: 960px; margin: 0 auto; padding: 0.6rem 1.1rem 3rem; }
 .flag-chip { width: 54px; filter: drop-shadow(0 1px 2px rgba(30, 42, 51, 0.35)); }
 .chip-name { font-weight: 700; }
 .chip .cue { margin: 0; }
+/* Knocking on the Door: deliberate 2-over-3 rows on phone (Din 2026-12-30),
+   not free-wrap grouping. 6-column grid: first two span 3, rest span 2.
+   QA asserts row counts [2,3] at phone widths. */
+@media (max-width: 700px) {
+  .chips-knocking { display: grid; grid-template-columns: repeat(6, 1fr); }
+  .chips-knocking .chip { flex-direction: column; justify-content: center; text-align: center; min-width: 0; padding: 0.55rem 0.4rem; gap: 0.25rem; border-radius: 1rem; }
+  .chips-knocking .flag-chip { width: 64px; }
+  .chips-knocking .chip-name { font-size: 0.92rem; }
+  .chips-knocking .chip:nth-child(-n+2) { grid-column: span 3; }
+  .chips-knocking .chip:nth-child(n+3) { grid-column: span 2; }
+  .chips-knocking .chip-name { overflow-wrap: anywhere; line-height: 1.2; }
+  .chips-knocking .cue { font-size: 0.68rem; }
+}
 
 /* Rock Bottom: editorial break, same paper, red only in labels/numerals. */
 .rock { margin-top: 3rem; }

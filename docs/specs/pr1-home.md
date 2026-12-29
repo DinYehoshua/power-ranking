@@ -20,7 +20,13 @@ Revised 2026-12-30 per Din's review of the first cut:
   Chasing Pack, On the Edge and Rock Bottom. Middle entries stay in the
   edition data (exact ranks, future country pages), just not rendered.
 - Flag treatment F presentation (see below).
-- Review screenshots are per zone, not one long full-page image.
+- Review screenshots are per zone, not one long full-page image,
+  including a masthead+tabs shot.
+- Knocking on the Door is two deliberate rows on phone: 2 over 3
+  (Din 2026-12-30), not free-wrap grouping.
+- Transparent-flag generation script prepared at
+  `tools/flags/make_transparent_flags.py` (+ README) for Din to run
+  locally from the masters archive; no generated assets claimed.
 
 Deliberately not in this PR: ranking algorithm, database, final country
 list, country pages, Conflicts/Users' tabs, admin/AI pipeline. The sample
@@ -54,9 +60,11 @@ yet.
 | 7 | Tabs one bar, one row, no wrap at every viewport (Din 2026-12-30) | QA harness tab-top assertion | see PR |
 | 8 | No intro before #1: hero starts within first 60% of viewport height; explanation below Rock Bottom | QA harness | see PR |
 | 9 | Flag treatment F presentation: border 0, transparent background, no box-shadow, drop-shadow present | QA harness computed-style assertion | see PR |
-| 10 | Screenshots per zone (`zone-*.png`) + 3 phone sizes + desktop; no long full-page shot | QA artifacts | see PR |
+| 10 | Screenshots per zone (`zone-*.png`, incl. `zone-masthead-tabs.png`) + 3 phone sizes + desktop; no long full-page shot | QA artifacts | see PR |
+| 11 | Knocking on the Door rows are [2,3] at phone widths | QA harness row-count assertion | see PR |
+| 12 | Transparent-flag script exists with README run instructions; `--help` works without cairosvg installed | `tools/flags/` | see PR |
 
-Din's review comments become permanent generic QA checks (criteria 7–10),
+Din's review comments become permanent generic QA checks (criteria 7–11),
 so the same note never has to be given twice.
 
 ## Out of scope

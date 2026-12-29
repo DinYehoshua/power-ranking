@@ -99,7 +99,7 @@
   <section class="zone" data-zone="{{.Kind}}-{{.Title}}" aria-label="{{.Title}}">
     <h2 class="zone-title"><span>{{.Title}}</span></h2>
     <p class="zone-subtitle">{{.Subtitle}}</p>
-    <ul class="chips">
+    <ul class="chips chips-{{.Kind}}">
       {{range .Entries}}
       <li class="chip">
         <img class="flag flag-chip" src="/static/flags/{{.Code}}-160.webp"

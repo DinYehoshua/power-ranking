@@ -23,7 +23,7 @@ func TestSampleEditionZones(t *testing.T) {
 		kind string
 		n    int
 	}{
-		{"hero", 1}, {"cards", 6}, {"trio", 3}, {"chips", 5},
+		{"hero", 1}, {"cards", 6}, {"trio", 3}, {"knocking", 5},
 		{"chips", 9}, {"chips", 5}, {"rock", 5},
 	}
 	if len(secs) != len(want) {
@@ -36,7 +36,7 @@ func TestSampleEditionZones(t *testing.T) {
 	}
 	// Bucket/chip sections are alphabetical: no implied exact rank.
 	for _, s := range secs {
-		if s.Kind != "chips" && s.Kind != "bucket" {
+		if s.Kind != "chips" && s.Kind != "knocking" {
 			continue
 		}
 		names := make([]string, len(s.Entries))
