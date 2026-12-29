@@ -3,35 +3,54 @@
 A momentum-driven global power ranking for geopolitics and geography fans.
 Countries are ranked by prominence, impact and momentum in the current news
 cycle — not by static size or wealth — in a weekly edition with exact ranks
-at the top, grouped tiers in the middle, and a bottom "Hot Zone".
+at the top, grouped buckets in the middle, and the Red Zone at the bottom.
 
 Planned MVP tabs:
 
-1. **Official Power Ranking** — the weekly editorial ranking, with movement,
-   status, a headline and a short explanation per featured country.
+1. **Official Ranking** — the weekly edition: exact Top 10, exact Bottom 5
+   (the Red Zone), buckets in between.
 2. **Conflicts** — active conflicts with community stance voting.
-3. **Users' Power Ranking** — a community ranking aggregated from submitted
-   top lists.
+3. **Users' Power Ranking** — the crowd ranking aggregated from submitted
+   Top 5 ballots.
+
+The full product and technical plan is `docs/plan.md`.
 
 ## Status
 
-Pre-MVP. The repository currently contains the flag asset pipeline and its
-generated assets. Product and design definition (PR0) comes before the Go
-application skeleton; see `docs/repository-audit.md` for the current state of
-the repository and the infrastructure decisions still open.
+PR0 skeleton: a Go monolith (`net/http` + `html/template`, embedded
+templates/static, hand-written CSS — no Tailwind, Node or CDN in the app)
+serving a placeholder home, `/healthz`, `/version`, a styled 404 and the
+committed flag derivatives. No ranking logic or database yet; see the
+delivery sequence in `docs/plan.md`.
 
-## Repository map (current)
+## Run
+
+Requires Go 1.23+.
+
+```bash
+go run .
+# listening on :8080 (override with PORT)
+```
+
+## Repository map
 
 ```text
-render_flag.py        distressed-flag renderer (SVG/PNG -> weathered PNG)
-batch_process.py      parallel batch wrapper around render_flag.py
-assets/flags/svg/            source flags, one SVG per country/territory code
-flags/png_ready/      generated 2048px distressed PNG masters (see audit)
-grunge_texture.jpg    parchment/grunge texture used by the renderer
-docs/                 audit, verification and (from PR0) product/design docs
-tools/                repository maintenance scripts
+main.go               server: routes, templates, static flag serving
+web/templates/        html/template pages (home, 404)
+web/static/css/       hand-written CSS
+web/static/flags/     framed WebP derivatives the site serves (480/960 + thumbnails)
+assets/flags/svg/     source flags, one SVG per country/territory code
+assets/textures/      grunge texture used by the renderer
+tools/flags/          distressed-flag renderer (SVG -> weathered PNG master)
+tools/                derivative/thumbnail generation and asset audits
+qa/                   Playwright QA harness (dev-only)
+docs/                 plan, verification method, audits, decisions
 tests/                unit tests for the pipeline scripts
 ```
+
+PNG flag masters live in a private archive outside git. Derivatives are
+generated ahead of time and committed; the site never generates flag images
+per visitor request.
 
 ## Flag pipeline
 
@@ -47,39 +66,31 @@ python3 tools/flags/render_flag.py \
   --output output/il.png
 ```
 
-Render every flag in parallel (paths default to this repository):
-
-```bash
-python3 tools/flags/batch_process.py
-python3 tools/flags/batch_process.py --input-dir assets/flags/svg --output-dir output/flags --workers 4
-```
-
-Generate the framed WebP derivatives the site serves (fixed 3:2 frame,
-blurred flag backdrop, whole flag centered — see `docs/decisions.md`).
-Derivatives are generated ahead of time and committed; the site never
-generates flag images per visitor request:
+Generate the framed WebP derivatives (fixed 3:2 frame, blurred flag
+backdrop, whole flag centered — see `docs/decisions.md`) and the
+160px/240px thumbnails used by bucket grids:
 
 ```bash
 python3 tools/make_web_derivatives.py
+python3 tools/make_thumbnails.py
+python3 tools/audit_derivatives.py   # dimensions + size budgets
+python3 tools/audit_assets.py        # counts, sizes, missing pairs
 ```
 
-Audit the asset set (counts, sizes, missing pairs, identical files):
+## Tests and QA
 
 ```bash
-python3 tools/audit_assets.py
-```
-
-Run the tests:
-
-```bash
+go vet ./... && go test ./...
 python3 -m unittest discover -s tests -v
+cd qa && npm install && npm run qa   # phone/desktop screenshots + assertions
 ```
 
 ## Working method
 
 Changes land as small, reviewable pull requests. Each PR carries a spec with
 measurable acceptance criteria and verification evidence (see
-`docs/verification.md`). Nothing merges to `main` without the owner's review.
+`docs/verification.md` and `docs/qa-spec-template.md`). Nothing merges to
+`main` without the owner's review.
 
 ## License
 

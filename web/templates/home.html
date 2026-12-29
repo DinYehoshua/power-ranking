@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Power Ranking — who is hottest in the world right now?</title>
+<meta name="description" content="A weekly ranking of countries by momentum, prominence and impact in the current news cycle.">
+<link rel="icon" type="image/webp" href="/static/flags/il-160.webp">
+<link rel="stylesheet" href="/static/css/app.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="brand">Power Ranking</div>
+  <nav class="tabs" aria-label="Sections">
+    <span class="tab tab-active" aria-current="page">Official Ranking</span>
+    <span class="tab">Conflicts</span>
+    <span class="tab">Users' Ranking</span>
+  </nav>
+</header>
+<main>
+  <section class="hero">
+    <h1>Who is hottest in the world right now?</h1>
+    <p class="lede">Countries ranked by momentum, prominence and impact in the
+    current news cycle — not by static size or wealth. A weekly edition with
+    exact ranks at the top, grouped buckets in the middle, and the Red Zone
+    at the bottom.</p>
+    <p class="status">First edition coming soon.</p>
+  </section>
+  <section class="flag-grid" aria-label="Flag preview">
+    {{range .Flags}}
+    <img src="/static/flags/{{.}}-240.webp"
+         srcset="/static/flags/{{.}}-160.webp 160w, /static/flags/{{.}}-240.webp 240w, /static/flags/{{.}}-480.webp 480w"
+         sizes="(max-width: 600px) 33vw, 200px"
+         width="240" height="160" loading="lazy" alt="Flag of {{.}}">
+    {{end}}
+  </section>
+</main>
+<footer class="site-footer">
+  <span>Power Ranking</span>
+  <span class="version">{{.Version}}</span>
+</footer>
+</body>
+</html>
