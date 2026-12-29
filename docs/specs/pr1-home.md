@@ -6,9 +6,21 @@ The Official Ranking home screen, rendered from a hand-written sample
 edition (56 entries, mock data, clearly labelled). Light serif-atlas
 design per the 2026-12-29 decisions: big #1 hero, ranked cards 2–7,
 ranks 8–10 three across, Knocking on the Door (11–15), The Chasing Pack
-chips (16–24), The Middle / Under Pressure buckets, On the Edge (5),
-and Rock Bottom — the exact bottom five with true end ranks, editorial
-break on the same paper, red only in title/numerals.
+chips (16–24), On the Edge (5), and Rock Bottom — the exact bottom five
+with true end ranks, editorial break on the same paper, red only in
+title/numerals.
+
+Revised 2026-12-30 per Din's review of the first cut:
+
+- Tabs are a single bar on one row (no round pills, no wrapping).
+- Subtitle asks which country holds the power right now — no "hottest".
+- No intro paragraph up top: the #1 hero is immediate; the explanation
+  ("How to read this") sits at the bottom, below Rock Bottom.
+- No Middle / Under Pressure buckets: home focuses on the Top 15,
+  Chasing Pack, On the Edge and Rock Bottom. Middle entries stay in the
+  edition data (exact ranks, future country pages), just not rendered.
+- Flag treatment F presentation (see below).
+- Review screenshots are per zone, not one long full-page image.
 
 Deliberately not in this PR: ranking algorithm, database, final country
 list, country pages, Conflicts/Users' tabs, admin/AI pipeline. The sample
@@ -16,26 +28,36 @@ edition is not the country seed; the country set is decided later.
 
 Flag treatment: transparent natural-shape flags (treatment F) are the
 settled direction, but those derivatives are not in the repo yet
-(production generation from the masters archive is still pending), so
-this PR renders the existing framed 3:2 derivatives. Swapping the asset
-path later needs no layout change beyond dropping the frame border.
+(production generation from the masters archive is still pending — asset
+need: alpha WebP, natural aspect, weathering clipped to flag shape).
+Until they land, CSS approximates F on the existing framed derivatives:
+no border, no background plate, no box-shadow frame, shape-following
+`drop-shadow` instead. When the transparent assets arrive, only the
+asset path changes; the presentation rules stay.
 
 ## Screens and states touched
 
-Home only: hero, cards, trio, chips, buckets, Rock Bottom; 404 restyled
-by the same CSS. No interactive states yet.
+Home only: header/tabs, masthead, hero, cards, trio, chips, Rock Bottom,
+bottom explanation; 404 restyled by the same CSS. No interactive states
+yet.
 
 ## Acceptance criteria (measurable)
 
 | # | Criterion | How it is checked | Result |
 |---|---|---|---|
 | 1 | `go vet ./...` + `go test ./...` pass | command output | see PR |
-| 2 | Zones exact: 1/6/3/5/9/11/11/5/5 entries; bucket+chip sections alphabetical (no rank leakage); Rock Bottom ranks 52–56 | `edition_test.go` | see PR |
+| 2 | Zones exact: 1/6/3/5/9/5/5 entries; chip sections alphabetical (no rank leakage); Rock Bottom ranks 52–56; no Middle/Under Pressure rendered | `edition_test.go` | see PR |
 | 3 | No score anywhere in the rendered home | test + QA text check | see PR |
 | 4 | Zero console errors, no horizontal overflow, no external requests at 360/390/412 + desktop | `cd qa && npm run qa` | see PR |
 | 5 | Below-hero flags lazy-loaded; initial transferred weight < 500 KB | QA harness | see PR |
-| 6 | Section titles present in DOM (Top 10, Knocking on the Door, The Chasing Pack, Rock Bottom + subtitle) | QA harness | see PR |
-| 7 | Screenshots: 3 phone sizes + desktop, full page + Rock Bottom | QA artifacts | see PR |
+| 6 | Section titles present (Top 10, Knocking on the Door, The Chasing Pack, On the Edge, Rock Bottom + subtitle); "hottest"/Middle/Under Pressure absent | test + QA harness | see PR |
+| 7 | Tabs one bar, one row, no wrap at every viewport (Din 2026-12-30) | QA harness tab-top assertion | see PR |
+| 8 | No intro before #1: hero starts within first 60% of viewport height; explanation below Rock Bottom | QA harness | see PR |
+| 9 | Flag treatment F presentation: border 0, transparent background, no box-shadow, drop-shadow present | QA harness computed-style assertion | see PR |
+| 10 | Screenshots per zone (`zone-*.png`) + 3 phone sizes + desktop; no long full-page shot | QA artifacts | see PR |
+
+Din's review comments become permanent generic QA checks (criteria 7–10),
+so the same note never has to be given twice.
 
 ## Out of scope
 
@@ -44,5 +66,7 @@ country pages/search, voting, share/OG.
 
 ## Evidence
 
-Screenshots and QA output attached to the PR. Not verified: real-device
-touch/safe-area (no fixed chrome; Din's phone check on merge).
+Per-zone screenshots and QA output attached to the PR. Not verified:
+real-device touch/safe-area (no fixed chrome; Din's phone check on
+merge); transparent flag assets pending (CSS approximation documented
+above).

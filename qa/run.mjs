@@ -7,6 +7,15 @@
 //   - every network request is same-origin (no CDN/fonts/trackers)
 //   - initial-viewport weight (HTML+CSS+above-the-fold images) < 500 KB
 //   - below-the-fold flag images use loading="lazy"
+// Din's review comments become permanent generic checks (2026-12-30):
+//   - tabs are one bar on one row, no wrap, at every viewport
+//   - no "hottest" wording; power-now subtitle
+//   - no intro paragraph before #1: hero starts in the first viewport,
+//     explanation sits at the bottom
+//   - flag treatment F presentation: no border/plate/box-shadow frame,
+//     shape-following drop-shadow, transparent background
+//   - no Middle/Under Pressure buckets on home
+//   - screenshots are per zone (zone-*.png), not one long full page
 // Screenshots land in QA_OUT (default qa/artifacts). Exits 1 on any failure.
 //
 // Usage: cd qa && npm install && npm run qa
@@ -74,7 +83,23 @@ async function checkPage(browser, viewport, urlPath, label) {
 
   const metrics = await page.evaluate(() => {
     const imgs = [...document.querySelectorAll("img")];
+    const tabs = [...document.querySelectorAll(".tab")];
+    const hero = document.querySelector(".hero-card");
+    const flag = document.querySelector(".flag-hero");
+    const flagStyle = flag ? getComputedStyle(flag) : null;
+    const about = document.querySelector(".about");
+    const rock = document.querySelector(".rock");
     return {
+      tabTops: tabs.map((t) => Math.round(t.getBoundingClientRect().top)),
+      tabCount: tabs.length,
+      heroTop: hero ? Math.round(hero.getBoundingClientRect().top + window.scrollY) : null,
+      viewportHeight: window.innerHeight,
+      flagBorder: flagStyle?.borderTopWidth,
+      flagBackground: flagStyle?.backgroundColor,
+      flagBoxShadow: flagStyle?.boxShadow,
+      flagFilter: flagStyle?.filter,
+      aboutAfterRock: !!(about && rock &&
+        (rock.compareDocumentPosition(about) & Node.DOCUMENT_POSITION_FOLLOWING)),
       scrollWidth: document.documentElement.scrollWidth,
       innerWidth: window.innerWidth,
       lazyImages: imgs.filter((i) => i.loading === "lazy").length,
@@ -87,7 +112,8 @@ async function checkPage(browser, viewport, urlPath, label) {
   const shot = path.join(outDir, `${label}-${viewport.name}.png`);
   await page.screenshot({ path: shot, fullPage: false });
   if (label === "home" && viewport.name === "phone-390") {
-    // Scroll through so lazy flags load before the full-page shot.
+    // Per-zone screenshots (Din 2026-12-30): separate shots per zone,
+    // not one long full-page image. Scroll first so lazy flags load.
     await page.evaluate(async () => {
       for (let y = 0; y < document.body.scrollHeight; y += 600) {
         window.scrollTo(0, y);
@@ -96,10 +122,15 @@ async function checkPage(browser, viewport, urlPath, label) {
       window.scrollTo(0, 0);
     });
     await page.waitForTimeout(800);
-    await page.screenshot({ path: path.join(outDir, "home-phone-390-full.png"), fullPage: true });
-    await page.evaluate(() => document.querySelector(".rock")?.scrollIntoView());
-    await page.waitForTimeout(600);
-    await page.screenshot({ path: path.join(outDir, "home-phone-390-rock-bottom.png") });
+    const zones = await page.$$("[data-zone]");
+    for (const zone of zones) {
+      const name = await zone.evaluate((el) =>
+        el.dataset.zone.toLowerCase().replace(/[^a-z0-9]+/g, "-"));
+      await zone.scrollIntoViewIfNeeded();
+      await page.waitForTimeout(250);
+      await zone.screenshot({ path: path.join(outDir, `zone-${name}.png`) });
+    }
+    await page.evaluate(() => window.scrollTo(0, 0));
   }
   await context.close();
 
@@ -159,10 +190,31 @@ async function main() {
         failures.push(`${tag}: lazy images ${r.lazyImages}/${r.totalImages}`);
       }
       for (const want of ["TOP 10", "KNOCKING ON THE DOOR", "THE CHASING PACK",
-        "THE MIDDLE", "UNDER PRESSURE", "ON THE EDGE", "ROCK BOTTOM",
-        "five failing states of the week"]) {
+        "ON THE EDGE", "ROCK BOTTOM", "five failing states of the week",
+        "Which country holds the power right now?"]) {
         if (!r.text.includes(want)) failures.push(`${tag}: missing section "${want}"`);
       }
+      for (const banned of ["THE MIDDLE", "UNDER PRESSURE", "hottest"]) {
+        if (r.text.toLowerCase().includes(banned.toLowerCase())) {
+          failures.push(`${tag}: banned content "${banned}" present`);
+        }
+      }
+      // Tabs: one bar, one row, no wrap (Din 2026-12-30).
+      if (r.tabCount !== 3 || new Set(r.tabTops).size !== 1) {
+        failures.push(`${tag}: tabs not on one row: tops=${JSON.stringify(r.tabTops)}`);
+      }
+      // No intro before #1: hero begins within the first viewport.
+      if (r.heroTop === null || r.heroTop > r.viewportHeight * 0.6) {
+        failures.push(`${tag}: hero starts too low (${r.heroTop}px) — intro creep?`);
+      }
+      if (!r.aboutAfterRock) failures.push(`${tag}: explanation not below Rock Bottom`);
+      // Flag treatment F presentation (CSS approximation until the
+      // transparent derivatives land): no frame border/plate/shadow box,
+      // shape-following drop-shadow instead.
+      if (r.flagBorder !== "0px") failures.push(`${tag}: flag has frame border ${r.flagBorder}`);
+      if (r.flagBackground !== "rgba(0, 0, 0, 0)") failures.push(`${tag}: flag background plate ${r.flagBackground}`);
+      if (r.flagBoxShadow !== "none") failures.push(`${tag}: flag box-shadow frame ${r.flagBoxShadow}`);
+      if (!String(r.flagFilter).includes("drop-shadow")) failures.push(`${tag}: flag missing drop-shadow (${r.flagFilter})`);
       if (/\bscore\b/i.test(r.text)) failures.push(`${tag}: score exposed`);
     }
     console.log(

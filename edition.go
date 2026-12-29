@@ -33,11 +33,13 @@ type Section struct {
 	Entries  []Entry
 }
 
-// sections splits the edition into the home zones (decisions 2026-12-29):
-// exact Top 10 (hero #1, cards 2-7, trio 8-10), Knocking on the Door
-// 11-15, The Chasing Pack chips 16-24, growing/shrinking buckets,
-// On the Edge 5, and Rock Bottom — the exact bottom five with true
-// end ranks.
+// sections splits the edition into the home zones (decisions 2026-12-29,
+// revised 2026-12-30 per Din): exact Top 10 (hero #1, cards 2-7, trio
+// 8-10), Knocking on the Door 11-15, The Chasing Pack chips 16-24,
+// On the Edge 5, and Rock Bottom — the exact bottom five with true end
+// ranks. The middle of the table is deliberately not rendered on home:
+// what matters is the top 15 and the bottom five. Middle entries stay
+// in the edition data (exact ranks, future country pages).
 func (e Edition) sections() []Section {
 	n := len(e.Entries)
 	alpha := func(entries []Entry) []Entry {
@@ -45,16 +47,12 @@ func (e Edition) sections() []Section {
 		sort.Slice(out, func(i, j int) bool { return out[i].Name < out[j].Name })
 		return out
 	}
-	mid := e.Entries[24 : n-10] // between Chasing Pack and On the Edge
-	half := len(mid) / 2
 	return []Section{
 		{Title: "Top 10", Kind: "hero", Entries: e.Entries[0:1]},
 		{Kind: "cards", Entries: e.Entries[1:7]},
 		{Kind: "trio", Entries: e.Entries[7:10]},
 		{Title: "Knocking on the Door", Subtitle: "Five countries a good week away from the Top 10", Kind: "chips", Entries: alpha(e.Entries[10:15])},
 		{Title: "The Chasing Pack", Subtitle: "Close behind, in no particular order", Kind: "chips", Entries: alpha(e.Entries[15:24])},
-		{Title: "The Middle", Subtitle: "Quiet weeks live here — stability is not failure", Kind: "bucket", Entries: alpha(mid[:half])},
-		{Title: "Under Pressure", Subtitle: "Slipping, but not in freefall", Kind: "bucket", Entries: alpha(mid[half:])},
 		{Title: "On the Edge", Subtitle: "One bad week from Rock Bottom", Kind: "chips", Entries: alpha(e.Entries[n-10 : n-5])},
 		{Title: "Rock Bottom", Subtitle: "The five failing states of the week", Kind: "rock", Entries: e.Entries[n-5:]},
 	}
@@ -91,7 +89,7 @@ func sampleEdition() Edition {
 		{Code: "ar", Name: "Argentina", Movement: 3},
 		{Code: "es", Name: "Spain", Movement: -2},
 		{Code: "it", Name: "Italy", Movement: 0},
-		// The Middle (25-35)
+		// Middle of the table (25-35) — in data, not rendered on home
 		{Code: "nz", Name: "New Zealand", Movement: 0},
 		{Code: "se", Name: "Sweden", Movement: 1},
 		{Code: "no", Name: "Norway", Movement: 0},
@@ -104,7 +102,7 @@ func sampleEdition() Edition {
 		{Code: "ie", Name: "Ireland", Movement: 0},
 		{Code: "pt", Name: "Portugal", Movement: -1},
 		{Code: "gr", Name: "Greece", Movement: 1},
-		// Under Pressure (36-46)
+		// Lower middle (36-46) — in data, not rendered on home
 		{Code: "hu", Name: "Hungary", Movement: -2},
 		{Code: "ro", Name: "Romania", Movement: 0},
 		{Code: "bg", Name: "Bulgaria", Movement: -1},

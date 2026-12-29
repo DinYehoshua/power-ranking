@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Power Ranking — who is hottest in the world right now?</title>
+<title>Power Ranking — which country holds the power right now?</title>
 <meta name="description" content="A weekly ranking of countries by momentum, prominence and impact in the current news cycle.">
 <link rel="icon" type="image/webp" href="/static/flags/il-160.webp">
 <link rel="stylesheet" href="/static/css/app.css">
@@ -20,15 +20,12 @@
 <main>
   <section class="masthead">
     <p class="edition-label">{{.Edition.Label}} · {{.Total}} countries</p>
-    <h1>Who is hottest in the world right now?</h1>
-    <p class="lede">Ranked by momentum, prominence and impact in the news
-    cycle — not by static size. Exact at the top, grouped in between,
-    Rock Bottom at the end. {{.Edition.Note}}</p>
+    <h1>Which country holds the power right now?</h1>
   </section>
 
   {{range .Sections}}
   {{if eq .Kind "hero"}}
-  <section class="zone" aria-label="Top 10">
+  <section class="zone" data-zone="top10" aria-label="Top 10">
     <h2 class="zone-title"><span>Top 10</span></h2>
     {{range .Entries}}
     <article class="hero-card">
@@ -46,7 +43,7 @@
     {{end}}
   </section>
   {{else if eq .Kind "cards"}}
-  <section class="cards" aria-label="Ranks 2 to 7">
+  <section class="cards" data-zone="cards-2-7" aria-label="Ranks 2 to 7">
     {{range .Entries}}
     <article class="card">
       <div class="rank">{{.Rank}}</div>
@@ -63,7 +60,7 @@
     {{end}}
   </section>
   {{else if eq .Kind "trio"}}
-  <section class="trio" aria-label="Ranks 8 to 10">
+  <section class="trio" data-zone="trio-8-10" aria-label="Ranks 8 to 10">
     {{range .Entries}}
     <article class="card card-trio">
       <div class="rank">{{.Rank}}</div>
@@ -80,7 +77,7 @@
     {{end}}
   </section>
   {{else if eq .Kind "rock"}}
-  <section class="zone rock" aria-label="Rock Bottom">
+  <section class="zone rock" data-zone="rock-bottom" aria-label="Rock Bottom">
     <h2 class="zone-title rock-title"><span>{{.Title}}</span></h2>
     <p class="zone-subtitle">{{.Subtitle}}</p>
     {{range .Entries}}
@@ -99,7 +96,7 @@
     {{end}}
   </section>
   {{else}}
-  <section class="zone" aria-label="{{.Title}}">
+  <section class="zone" data-zone="{{.Kind}}-{{.Title}}" aria-label="{{.Title}}">
     <h2 class="zone-title"><span>{{.Title}}</span></h2>
     <p class="zone-subtitle">{{.Subtitle}}</p>
     <ul class="chips">
@@ -118,6 +115,12 @@
   </section>
   {{end}}
   {{end}}
+  <section class="about">
+    <h2>How to read this</h2>
+    <p>Countries are ranked by momentum, prominence and impact in the
+    news cycle — not by static size. Exact at the top, grouped in
+    between, Rock Bottom at the end. {{.Edition.Note}}</p>
+  </section>
 </main>
 <footer class="site-footer">
   <span>Power Ranking</span>

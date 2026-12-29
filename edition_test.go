@@ -17,12 +17,14 @@ func TestSampleEditionZones(t *testing.T) {
 		}
 	}
 	secs := ed.sections()
+	// Din 2026-12-30: no Middle/Under Pressure buckets on home — focus
+	// Top 15, Chasing Pack, On the Edge, Rock Bottom.
 	want := []struct {
 		kind string
 		n    int
 	}{
 		{"hero", 1}, {"cards", 6}, {"trio", 3}, {"chips", 5},
-		{"chips", 9}, {"bucket", 11}, {"bucket", 11}, {"chips", 5}, {"rock", 5},
+		{"chips", 9}, {"chips", 5}, {"rock", 5},
 	}
 	if len(secs) != len(want) {
 		t.Fatalf("sections = %d, want %d", len(secs), len(want))
@@ -59,9 +61,10 @@ func TestHomeRendersZonesWithoutScores(t *testing.T) {
 	body := rec.Body.String()
 	for _, want := range []string{
 		"Top 10", "Knocking on the Door", "The Chasing Pack",
-		"The Middle", "Under Pressure", "On the Edge", "Rock Bottom",
+		"On the Edge", "Rock Bottom",
 		"The five failing states of the week", "Sample edition",
 		"New in Top 10", `loading="lazy"`,
+		"Which country holds the power right now?",
 	} {
 		if !strings.Contains(body, want) {
 			t.Errorf("home missing %q", want)
@@ -69,5 +72,16 @@ func TestHomeRendersZonesWithoutScores(t *testing.T) {
 	}
 	if strings.Contains(strings.ToLower(body), "score") {
 		t.Error("home exposes a score")
+	}
+	// Din 2026-12-30: no "hottest" wording, no Middle/Under Pressure
+	// buckets, explanation only at the bottom (after Rock Bottom).
+	lower := strings.ToLower(body)
+	for _, banned := range []string{"hottest", "the middle", "under pressure"} {
+		if strings.Contains(lower, banned) {
+			t.Errorf("home still contains %q", banned)
+		}
+	}
+	if strings.Index(body, "How to read this") < strings.Index(body, "Rock Bottom") {
+		t.Error("explanation must sit below Rock Bottom, not up top")
 	}
 }

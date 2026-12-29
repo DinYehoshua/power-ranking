@@ -24,24 +24,32 @@ body {
   line-height: 1.5;
 }
 
-.site-header {
-  display: flex; flex-wrap: wrap; align-items: center;
-  gap: 0.6rem 1.5rem; padding: 0.9rem 1.25rem;
-  border-bottom: 3px double var(--rule);
-}
+.site-header { padding: 0.9rem 1.25rem 0; border-bottom: 3px double var(--rule); }
 .brand { font-size: 1.35rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; }
-.tabs { display: flex; gap: 0.5rem; flex-wrap: wrap; font-family: system-ui, sans-serif; }
-.tab { padding: 0.3rem 0.8rem; border: 1px solid var(--rule); border-radius: 999px; color: var(--muted); font-size: 0.88rem; white-space: nowrap; background: var(--paper-2); }
-.tab-active { color: var(--paper-2); background: var(--ink); border-color: var(--ink); font-weight: 700; }
+/* Tabs are one bar on one row — never pills, never wrapping (Din 2026-12-30).
+   QA asserts all tabs share one row at every viewport. */
+.tabs { display: flex; flex-wrap: nowrap; margin-top: 0.6rem;
+  font-family: system-ui, sans-serif; border-top: 1px solid var(--rule); }
+.tab { flex: 1 1 0; min-width: 0; text-align: center; white-space: nowrap;
+  overflow: hidden; text-overflow: ellipsis;
+  padding: 0.55rem 0.25rem; color: var(--muted); font-size: 0.88rem;
+  border-bottom: 3px solid transparent; }
+.tab + .tab { border-left: 1px solid var(--rule); }
+.tab-active { color: var(--ink); border-bottom-color: var(--accent); font-weight: 700; }
 
-main { max-width: 960px; margin: 0 auto; padding: 1.25rem 1.1rem 3rem; }
+main { max-width: 960px; margin: 0 auto; padding: 0.6rem 1.1rem 3rem; }
 
-.masthead { text-align: center; padding: 1rem 0 0.5rem; }
+/* Compact masthead: no intro paragraph up top (Din 2026-12-30) — the
+   #1 hero is the first thing that hits. Explanation lives at the bottom. */
+.masthead { text-align: center; padding: 0.4rem 0 0; }
 .edition-label { font-family: system-ui, sans-serif; text-transform: uppercase; letter-spacing: 0.18em; font-size: 0.75rem; color: var(--accent); margin: 0; }
-.masthead h1 { font-size: clamp(1.9rem, 6vw, 3.2rem); line-height: 1.1; margin: 0.5rem 0; font-weight: 700; }
-.lede { color: var(--muted); max-width: 40rem; margin: 0 auto; font-style: italic; }
+.masthead h1 { font-size: clamp(1.45rem, 5vw, 2.4rem); line-height: 1.15; margin: 0.3rem 0 0; font-weight: 700; }
+.about { margin-top: 3rem; border-top: 1px solid var(--rule); padding-top: 1rem;
+  color: var(--muted); font-style: italic; text-align: center; }
+.about h2 { font-size: 1rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--ink); font-style: normal; }
+.about p { max-width: 40rem; margin: 0.4rem auto; }
 
-.zone { margin-top: 2.2rem; }
+.zone { margin-top: 1.6rem; }
 .zone-title {
   display: flex; align-items: center; gap: 1rem;
   font-size: clamp(1.05rem, 5vw, 1.5rem); margin: 0; white-space: nowrap; text-transform: uppercase; letter-spacing: 0.06em;
@@ -49,14 +57,22 @@ main { max-width: 960px; margin: 0 auto; padding: 1.25rem 1.1rem 3rem; }
 .zone-title::before, .zone-title::after { content: ""; flex: 1; border-top: 1px solid var(--rule); }
 .zone-subtitle { text-align: center; color: var(--muted); font-style: italic; margin: 0.3rem 0 1rem; }
 
+/* Flag treatment F (Din 2026-12-29/30): transparent background, natural
+   aspect, subtle shape-following shadow, no frame/backdrop look.
+   The transparent alpha derivatives are not in the repo yet (production
+   generation from the masters archive is pending), so this CSS
+   approximates F on the existing framed derivatives: no border, no
+   background plate, no box-shadow frame — a drop-shadow that will follow
+   the flag's alpha shape once the transparent assets land, at which
+   point only the asset path changes. QA asserts this presentation. */
 .flag { display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover;
-  border: 1px solid var(--rule); border-radius: 3px; background: var(--paper-2);
-  box-shadow: 0 2px 8px rgba(30, 42, 51, 0.18); }
+  border: none; border-radius: 2px; background: transparent; box-shadow: none;
+  filter: drop-shadow(0 3px 6px rgba(30, 42, 51, 0.35)); }
 
-.hero-card { text-align: center; margin-top: 1rem; position: relative; }
+.hero-card { text-align: center; margin-top: 0.6rem; position: relative; }
 .flag-hero { max-width: 520px; margin: 0 auto; }
 .rank { font-size: 2rem; font-weight: 700; color: var(--accent); line-height: 1; }
-.rank-hero { font-size: 4.5rem; }
+.rank-hero { font-size: 3.6rem; }
 .hero-text h3 { font-size: 2rem; margin: 0.6rem 0 0.2rem; }
 .blurb { color: var(--muted); margin: 0.25rem auto; max-width: 34rem; }
 .cue { font-family: system-ui, sans-serif; font-size: 0.78rem; font-weight: 700;
@@ -80,7 +96,7 @@ main { max-width: 960px; margin: 0 auto; padding: 1.25rem 1.1rem 3rem; }
 .chips { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.55rem; justify-content: center; }
 .chip { display: flex; align-items: center; gap: 0.5rem; background: var(--paper-2);
   border: 1px solid var(--rule); border-radius: 999px; padding: 0.3rem 0.85rem 0.3rem 0.3rem; }
-.flag-chip { width: 54px; border-radius: 999px; box-shadow: none; }
+.flag-chip { width: 54px; filter: drop-shadow(0 1px 2px rgba(30, 42, 51, 0.35)); }
 .chip-name { font-weight: 700; }
 .chip .cue { margin: 0; }
 
@@ -104,6 +120,7 @@ main { max-width: 960px; margin: 0 auto; padding: 1.25rem 1.1rem 3rem; }
   padding: 1rem 1.25rem; border-top: 3px double var(--rule); color: var(--muted); font-size: 0.85rem; }
 
 @media (max-width: 600px) {
+  .tab { font-size: 0.78rem; padding: 0.5rem 0.1rem; }
   .cards { gap: 1.2rem 0.8rem; }
   .card-text h3 { font-size: 1.05rem; }
   .trio { gap: 0.6rem; }
