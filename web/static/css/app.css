@@ -1,118 +1,113 @@
-/* Power Ranking — hand-written CSS, no framework, no CDN. */
+/* Power Ranking — light serif-atlas line (decisions 2026-12-29).
+   Hand-written CSS, no framework, no CDN, no webfonts: Georgia/serif
+   system stack keeps the atlas feel at zero weight. */
 
 :root {
-  --bg: #0d1220;
-  --surface: #161d31;
-  --text: #eef1f8;
-  --muted: #a7b0c4;
-  --accent: #f5c518;
-  --border: #26304a;
+  --paper: #f7f1e3;
+  --paper-2: #fffdf6;
+  --ink: #1e2a33;
+  --muted: #5d6a72;
+  --rule: #c9bda3;
+  --accent: #9a3b26; /* weathered rust */
+  --teal: #1f5f5b;
+  --up: #1e7a3c;
+  --down: #b03a2e;
 }
 
 * { box-sizing: border-box; }
 
 body {
   margin: 0;
-  background: var(--bg);
-  color: var(--text);
-  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: Georgia, "Times New Roman", serif;
   line-height: 1.5;
 }
 
 .site-header {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.75rem 1.5rem;
-  padding: 0.9rem 1.25rem;
-  border-bottom: 1px solid var(--border);
-  background: var(--surface);
+  display: flex; flex-wrap: wrap; align-items: center;
+  gap: 0.6rem 1.5rem; padding: 0.9rem 1.25rem;
+  border-bottom: 3px double var(--rule);
 }
+.brand { font-size: 1.35rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; }
+.tabs { display: flex; gap: 0.5rem; flex-wrap: wrap; font-family: system-ui, sans-serif; }
+.tab { padding: 0.3rem 0.8rem; border: 1px solid var(--rule); border-radius: 999px; color: var(--muted); font-size: 0.88rem; white-space: nowrap; background: var(--paper-2); }
+.tab-active { color: var(--paper-2); background: var(--ink); border-color: var(--ink); font-weight: 700; }
 
-.brand {
-  font-size: 1.25rem;
-  font-weight: 800;
-  letter-spacing: 0.02em;
-  text-transform: uppercase;
+main { max-width: 960px; margin: 0 auto; padding: 1.25rem 1.1rem 3rem; }
+
+.masthead { text-align: center; padding: 1rem 0 0.5rem; }
+.edition-label { font-family: system-ui, sans-serif; text-transform: uppercase; letter-spacing: 0.18em; font-size: 0.75rem; color: var(--accent); margin: 0; }
+.masthead h1 { font-size: clamp(1.9rem, 6vw, 3.2rem); line-height: 1.1; margin: 0.5rem 0; font-weight: 700; }
+.lede { color: var(--muted); max-width: 40rem; margin: 0 auto; font-style: italic; }
+
+.zone { margin-top: 2.2rem; }
+.zone-title {
+  display: flex; align-items: center; gap: 1rem;
+  font-size: clamp(1.05rem, 5vw, 1.5rem); margin: 0; white-space: nowrap; text-transform: uppercase; letter-spacing: 0.06em;
 }
+.zone-title::before, .zone-title::after { content: ""; flex: 1; border-top: 1px solid var(--rule); }
+.zone-subtitle { text-align: center; color: var(--muted); font-style: italic; margin: 0.3rem 0 1rem; }
 
-.tabs { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+.flag { display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover;
+  border: 1px solid var(--rule); border-radius: 3px; background: var(--paper-2);
+  box-shadow: 0 2px 8px rgba(30, 42, 51, 0.18); }
 
-.tab {
-  padding: 0.35rem 0.8rem;
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  color: var(--muted);
-  font-size: 0.9rem;
-  white-space: nowrap;
-}
+.hero-card { text-align: center; margin-top: 1rem; position: relative; }
+.flag-hero { max-width: 520px; margin: 0 auto; }
+.rank { font-size: 2rem; font-weight: 700; color: var(--accent); line-height: 1; }
+.rank-hero { font-size: 4.5rem; }
+.hero-text h3 { font-size: 2rem; margin: 0.6rem 0 0.2rem; }
+.blurb { color: var(--muted); margin: 0.25rem auto; max-width: 34rem; }
+.cue { font-family: system-ui, sans-serif; font-size: 0.78rem; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 0.08em; color: var(--teal); margin: 0.2rem 0; }
 
-.tab-active {
-  color: #11131a;
-  background: var(--accent);
-  border-color: var(--accent);
-  font-weight: 700;
-}
+.cards { display: grid; grid-template-columns: 1fr 1fr; gap: 1.4rem 1.2rem; margin-top: 1.6rem; }
+.card { position: relative; }
+.card .rank { position: absolute; top: -0.9rem; left: -0.2rem; z-index: 1;
+  background: var(--paper); padding: 0 0.35rem; font-size: 1.7rem; }
+.card-text h3 { margin: 0.55rem 0 0.1rem; font-size: 1.2rem; }
+.card .blurb { margin-left: 0; font-size: 0.95rem; }
 
-main {
-  max-width: 1080px;
-  margin: 0 auto;
-  padding: 1.5rem 1.25rem 2.5rem;
-}
+.trio { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin-top: 1.8rem; }
+.card-trio .card-text h3 { font-size: 1.02rem; }
+.card-trio .blurb { font-size: 0.85rem; }
+.card-trio .rank { font-size: 1.4rem; }
 
-.hero h1 {
-  margin: 0.5rem 0 0.75rem;
-  font-size: clamp(1.8rem, 5vw, 3rem);
-  line-height: 1.12;
-}
+.move { font-family: system-ui, sans-serif; font-size: 0.8rem; font-weight: 700; white-space: nowrap; }
+.move.up { color: var(--up); } .move.down { color: var(--down); } .move.flat { color: var(--muted); }
 
-.lede { color: var(--muted); max-width: 42rem; font-size: 1.05rem; }
+.chips { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.55rem; justify-content: center; }
+.chip { display: flex; align-items: center; gap: 0.5rem; background: var(--paper-2);
+  border: 1px solid var(--rule); border-radius: 999px; padding: 0.3rem 0.85rem 0.3rem 0.3rem; }
+.flag-chip { width: 54px; border-radius: 999px; box-shadow: none; }
+.chip-name { font-weight: 700; }
+.chip .cue { margin: 0; }
 
-.status {
-  display: inline-block;
-  margin-top: 0.5rem;
-  padding: 0.3rem 0.8rem;
-  border: 1px solid var(--accent);
-  border-radius: 999px;
-  color: var(--accent);
-  font-weight: 600;
-  font-size: 0.9rem;
-}
+/* Rock Bottom: editorial break, same paper, red only in labels/numerals. */
+.rock { margin-top: 3rem; }
+.rock-title { font-size: 2.2rem; color: var(--accent); }
+.rock-title::before, .rock-title::after { border-top: 3px double var(--accent); }
+.rock-card { display: grid; grid-template-columns: 3.2rem 180px 1fr; gap: 1rem;
+  align-items: center; padding: 0.9rem 0; border-bottom: 1px solid var(--rule); }
+.rock-card .rank { position: static; background: none; padding: 0; text-align: right; }
+.rank-rock { color: var(--down); }
+.rock-card .card-text h3 { margin-top: 0; }
 
-.button {
-  display: inline-block;
-  padding: 0.55rem 1.1rem;
-  border-radius: 0.5rem;
-  background: var(--accent);
-  color: #11131a;
-  font-weight: 700;
-  text-decoration: none;
-}
+.button { display: inline-block; padding: 0.55rem 1.1rem; border-radius: 999px;
+  background: var(--ink); color: var(--paper-2); font-weight: 700; text-decoration: none;
+  font-family: system-ui, sans-serif; }
+.hero { text-align: center; padding: 2rem 0; }
+.hero h1 { font-size: clamp(1.8rem, 5vw, 3rem); }
 
-.flag-grid {
-  margin-top: 2rem;
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
-  gap: 0.75rem;
-}
+.site-footer { display: flex; justify-content: space-between; gap: 1rem;
+  padding: 1rem 1.25rem; border-top: 3px double var(--rule); color: var(--muted); font-size: 0.85rem; }
 
-.flag-grid img {
-  width: 100%;
-  height: auto;
-  aspect-ratio: 3 / 2;
-  object-fit: cover;
-  border-radius: 0.5rem;
-  border: 1px solid var(--border);
-  display: block;
-  background: var(--surface);
-}
-
-.site-footer {
-  display: flex;
-  justify-content: space-between;
-  gap: 1rem;
-  padding: 1rem 1.25rem;
-  border-top: 1px solid var(--border);
-  color: var(--muted);
-  font-size: 0.85rem;
+@media (max-width: 600px) {
+  .cards { gap: 1.2rem 0.8rem; }
+  .card-text h3 { font-size: 1.05rem; }
+  .trio { gap: 0.6rem; }
+  .card-trio .blurb { display: none; }
+  .rock-card { grid-template-columns: 2.6rem 110px 1fr; gap: 0.7rem; }
+  .rock-title { font-size: 1.7rem; }
 }

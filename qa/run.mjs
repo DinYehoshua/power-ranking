@@ -80,11 +80,27 @@ async function checkPage(browser, viewport, urlPath, label) {
       lazyImages: imgs.filter((i) => i.loading === "lazy").length,
       totalImages: imgs.length,
       brokenImages: imgs.filter((i) => i.complete && i.naturalWidth === 0).length,
+      text: document.body.innerText,
     };
   });
 
   const shot = path.join(outDir, `${label}-${viewport.name}.png`);
   await page.screenshot({ path: shot, fullPage: false });
+  if (label === "home" && viewport.name === "phone-390") {
+    // Scroll through so lazy flags load before the full-page shot.
+    await page.evaluate(async () => {
+      for (let y = 0; y < document.body.scrollHeight; y += 600) {
+        window.scrollTo(0, y);
+        await new Promise((r) => setTimeout(r, 120));
+      }
+      window.scrollTo(0, 0);
+    });
+    await page.waitForTimeout(800);
+    await page.screenshot({ path: path.join(outDir, "home-phone-390-full.png"), fullPage: true });
+    await page.evaluate(() => document.querySelector(".rock")?.scrollIntoView());
+    await page.waitForTimeout(600);
+    await page.screenshot({ path: path.join(outDir, "home-phone-390-rock-bottom.png") });
+  }
   await context.close();
 
   // The browser logs the 404 document itself as a console error; that is
@@ -138,9 +154,16 @@ async function main() {
     if (r.brokenImages) failures.push(`${tag}: ${r.brokenImages} broken images`);
     if (r.label === "home") {
       if (r.transferred >= WEIGHT_BUDGET) failures.push(`${tag}: transferred ${r.transferred} B >= ${WEIGHT_BUDGET} B budget`);
-      if (r.totalImages === 0 || r.lazyImages !== r.totalImages) {
+      // Hero flag is eager (fetchpriority); everything below it is lazy.
+      if (r.totalImages === 0 || r.lazyImages < r.totalImages - 1) {
         failures.push(`${tag}: lazy images ${r.lazyImages}/${r.totalImages}`);
       }
+      for (const want of ["TOP 10", "KNOCKING ON THE DOOR", "THE CHASING PACK",
+        "THE MIDDLE", "UNDER PRESSURE", "ON THE EDGE", "ROCK BOTTOM",
+        "five failing states of the week"]) {
+        if (!r.text.includes(want)) failures.push(`${tag}: missing section "${want}"`);
+      }
+      if (/\bscore\b/i.test(r.text)) failures.push(`${tag}: score exposed`);
     }
     console.log(
       `${tag}: status=${r.status} transferred=${r.transferred}B ` +
