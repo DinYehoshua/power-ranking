@@ -17,9 +17,13 @@ package main
 // Code is the flag asset code (web/static/flags/<code>-<width>.webp),
 // ISO 3166-1 alpha-2 lowercase where one exists. Kosovo xk and
 // Somaliland xs are user-assigned codes (no ISO assignment); xs is
-// the convention used by jVectorMap/Natural Earth. Somaliland has
-// no flag asset yet — the registry test pins that as the single
-// known gap so adding the asset forces updating the test.
+// the convention used by jVectorMap/Natural Earth. Somaliland's
+// flag source (assets/flags/svg/xs.svg) is the public-domain
+// Wikimedia Commons SVG (File:Flag of Somaliland.svg, Government
+// of Somaliland); it has no weathered master in the private
+// archive, so its derivatives are generated per tools/flags/README.
+// Until they land, the registry test pins xs as the single known
+// flag-asset gap.
 type Country struct {
 	Code   string
 	Name   string
