@@ -69,19 +69,26 @@ main { max-width: 960px; margin: 0 auto; padding: 0.6rem 1.1rem 3rem; }
 .zone-subtitle { text-align: center; color: var(--muted); font-style: italic; margin: 0.3rem 0 1rem; }
 
 /* Flag treatment F (Din 2026-12-29/30): transparent background, natural
-   aspect, subtle shape-following shadow, no frame/backdrop look.
-   The transparent alpha derivatives are not in the repo yet (production
-   generation from the masters archive is pending), so this CSS
-   approximates F on the existing framed derivatives: no border, no
-   background plate, no box-shadow frame — a drop-shadow that will follow
-   the flag's alpha shape once the transparent assets land, at which
-   point only the asset path changes. QA asserts this presentation. */
-.flag { display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover;
+   aspect, no frame/backdrop look. The edge is a shape-following outline
+   built from four 1px drop-shadows (a CSS border would draw a rectangle
+   around Nepal) plus a soft lift shadow, so the flag reads as a printed
+   plate on the paper, not glued flat (Din 2026-12-30). Flags never crop:
+   object-fit contain inside their slot, never cover. QA asserts this
+   presentation, the insets below, and chip containment. */
+.flag { display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: contain;
   border: none; border-radius: 2px; background: transparent; box-shadow: none;
-  filter: drop-shadow(0 3px 6px rgba(30, 42, 51, 0.35)); }
+  filter:
+    drop-shadow(1px 0 0 rgba(43, 33, 24, 0.45))
+    drop-shadow(-1px 0 0 rgba(43, 33, 24, 0.45))
+    drop-shadow(0 1px 0 rgba(43, 33, 24, 0.45))
+    drop-shadow(0 -1px 0 rgba(43, 33, 24, 0.45))
+    drop-shadow(0 5px 10px rgba(30, 42, 51, 0.38)); }
 
 .hero-card { text-align: center; margin-top: 0.6rem; position: relative; }
-.flag-hero { max-width: 520px; margin: 0 auto; }
+/* Top-10 flags breathe: inset from the page/card edges, not edge-to-edge
+   (Din 2026-12-30). Hero keeps its natural aspect. */
+.flag-hero { width: min(90%, 520px); max-width: 520px; margin: 0 auto; aspect-ratio: auto; }
+.card .flag { width: calc(100% - 10px); margin-inline: auto; }
 .rank { font-size: 2rem; font-weight: 700; color: var(--accent); line-height: 1; }
 .rank-hero { font-size: 3.6rem; }
 .hero-text h3 { font-size: 2rem; margin: 0.6rem 0 0.2rem; }
@@ -109,8 +116,16 @@ main { max-width: 960px; margin: 0 auto; padding: 0.6rem 1.1rem 3rem; }
 
 .chips { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.55rem; justify-content: center; }
 .chip { display: flex; align-items: center; gap: 0.5rem; background: var(--paper-2);
-  border: 1px solid var(--rule); border-radius: 999px; padding: 0.3rem 0.85rem 0.3rem 0.3rem; }
-.flag-chip { width: 54px; filter: drop-shadow(0 1px 2px rgba(30, 42, 51, 0.35)); }
+  border: 1px solid var(--rule); border-radius: 999px; padding: 0.35rem 0.85rem 0.35rem 0.5rem; }
+/* Chip flags sit fully inside the pill, inset from its curve — never
+   escaping or clipped by the ellipse (Din 2026-12-30). */
+.flag-chip { width: 48px; flex: none; border-radius: 3px;
+  filter:
+    drop-shadow(1px 0 0 rgba(43, 33, 24, 0.35))
+    drop-shadow(-1px 0 0 rgba(43, 33, 24, 0.35))
+    drop-shadow(0 1px 0 rgba(43, 33, 24, 0.35))
+    drop-shadow(0 -1px 0 rgba(43, 33, 24, 0.35))
+    drop-shadow(0 2px 4px rgba(30, 42, 51, 0.35)); }
 .chip-name { font-weight: 700; }
 .chip .cue { margin: 0; }
 /* Knocking on the Door: deliberate 2-over-3 rows on phone (Din 2026-12-30),

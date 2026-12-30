@@ -19,6 +19,9 @@
 //     including zone-masthead-tabs.png (header + tabs + masthead)
 //   - Knocking on the Door is two deliberate rows, 2 over 3, on phone
 //   - main title is a one-line statement, no question mark
+//   - Top-10 flags inset from page/card edges, never edge-to-edge;
+//     chip flags fully inside their pill; flags never crop (contain);
+//     shape-following outline + lift shadow present (Din 2026-12-30)
 // Screenshots land in QA_OUT (default qa/artifacts). Exits 1 on any failure.
 //
 // Usage: cd qa && npm install && npm run qa
@@ -99,6 +102,22 @@ async function checkPage(browser, viewport, urlPath, label) {
       const row = knockingRows.find((r) => Math.abs(r.top - top) <= 2);
       if (row) row.count++; else knockingRows.push({ top, count: 1 });
     }
+    const insetX = (inner, outer) => Math.min(
+      inner.left - outer.left, outer.right - inner.right);
+    const heroFlagRect = flag ? flag.getBoundingClientRect() : null;
+    const cardFlagInsets = [...document.querySelectorAll(".cards .card, .trio .card")]
+      .map((card) => {
+        const f = card.querySelector(".flag");
+        return f ? insetX(f.getBoundingClientRect(), card.getBoundingClientRect()) : null;
+      }).filter((v) => v !== null);
+    const chipFlagInsets = [...document.querySelectorAll(".chip")]
+      .map((chip) => {
+        const f = chip.querySelector(".flag-chip");
+        if (!f) return null;
+        const a = f.getBoundingClientRect(), b = chip.getBoundingClientRect();
+        return Math.min(a.left - b.left, b.right - a.right,
+                        a.top - b.top, b.bottom - a.bottom);
+      }).filter((v) => v !== null);
     const h1 = document.querySelector(".masthead h1");
     const h1Style = h1 ? getComputedStyle(h1) : null;
     return {
@@ -120,6 +139,12 @@ async function checkPage(browser, viewport, urlPath, label) {
       flagBackground: flagStyle?.backgroundColor,
       flagBoxShadow: flagStyle?.boxShadow,
       flagFilter: flagStyle?.filter,
+      flagObjectFits: [...new Set(imgs.map((i) => getComputedStyle(i).objectFit))],
+      heroFlagInset: heroFlagRect
+        ? Math.min(heroFlagRect.left, window.innerWidth - heroFlagRect.right)
+        : null,
+      cardFlagMinInset: cardFlagInsets.length ? Math.min(...cardFlagInsets) : null,
+      chipFlagMinInset: chipFlagInsets.length ? Math.min(...chipFlagInsets) : null,
       aboutAfterRock: !!(about && rock &&
         (rock.compareDocumentPosition(about) & Node.DOCUMENT_POSITION_FOLLOWING)),
       scrollWidth: document.documentElement.scrollWidth,
@@ -249,13 +274,32 @@ async function main() {
         failures.push(`${tag}: title wraps (${r.h1Lines} lines)`);
       }
       if (!r.aboutAfterRock) failures.push(`${tag}: explanation not below Rock Bottom`);
-      // Flag treatment F presentation (CSS approximation until the
-      // transparent derivatives land): no frame border/plate/shadow box,
-      // shape-following drop-shadow instead.
+      // Flag treatment F presentation: no frame border/plate/shadow box,
+      // shape-following drop-shadow on the transparent derivatives.
       if (r.flagBorder !== "0px") failures.push(`${tag}: flag has frame border ${r.flagBorder}`);
       if (r.flagBackground !== "rgba(0, 0, 0, 0)") failures.push(`${tag}: flag background plate ${r.flagBackground}`);
       if (r.flagBoxShadow !== "none") failures.push(`${tag}: flag box-shadow frame ${r.flagBoxShadow}`);
       if (!String(r.flagFilter).includes("drop-shadow")) failures.push(`${tag}: flag missing drop-shadow (${r.flagFilter})`);
+      // Outline (4 directional drop-shadows) + lift shadow (Din 2026-12-30):
+      // the flag must read as a plate on the paper, not glued flat.
+      const shadowLayers = (String(r.flagFilter).match(/drop-shadow/g) || []).length;
+      if (shadowLayers < 5) failures.push(`${tag}: flag shadow layers ${shadowLayers}, want >= 5 (outline + lift)`);
+      // Flags never crop (Din 2026-12-30): contain everywhere, never cover.
+      if (JSON.stringify(r.flagObjectFits) !== '["contain"]') {
+        failures.push(`${tag}: flag object-fit ${JSON.stringify(r.flagObjectFits)}, want ["contain"]`);
+      }
+      // Top-10 flags breathe (Din 2026-12-30): hero inset from the page
+      // edges, card/trio flags inset from their card edges.
+      if (r.heroFlagInset === null || r.heroFlagInset < 24) {
+        failures.push(`${tag}: hero flag inset ${r.heroFlagInset}px, want >= 24`);
+      }
+      if (r.cardFlagMinInset === null || r.cardFlagMinInset < 4) {
+        failures.push(`${tag}: card flag min inset ${r.cardFlagMinInset}px, want >= 4`);
+      }
+      // Chip flags fully inside their pill (Din 2026-12-30).
+      if (r.chipFlagMinInset === null || r.chipFlagMinInset < 3) {
+        failures.push(`${tag}: chip flag min inset ${r.chipFlagMinInset}px, want >= 3`);
+      }
       if (/\bscore\b/i.test(r.text)) failures.push(`${tag}: score exposed`);
     }
     console.log(

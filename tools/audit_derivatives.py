@@ -1,18 +1,23 @@
 #!/usr/bin/env python3
-"""Audit the committed flag derivatives against the PR0 acceptance limits.
+"""Audit the committed flag derivatives (treatment F, Din 2026-12-29/30).
 
-Every served flag must be frame C (exact 3:2) and within its size budget:
-480px <= 50 KB (plan card budget), 960px <= 160 KB (hero),
-thumbnails (160/240px) <= 15 KB. Budgets relaxed by Din's decision
-2026-12-29: the home page is light (Top 10 + contenders + Red Zone),
-so detailed flags keep their quality; revisit only if weight bites.
-Prints per-size counts, max/mean bytes and every violation; exits 1 if any
-file violates dimensions or budget, or if a size is missing for a flag.
+Every served flag is a transparent natural-shape WebP: exact requested
+width, height following the source SVG's natural aspect (Nepal stays
+non-rectangular, Switzerland stays square), weathering clipped to the
+flag shape. Checks, for every code in assets/flags/svg:
+  - all four widths present (160/240/480/960)
+  - exact width, aspect within 2% of the source SVG
+  - size budgets: thumbnails (160/240px) <= 15 KB, 480px <= 50 KB,
+    960px <= 160 KB (budgets relaxed by Din's decision 2026-12-29)
+One documented budget exception: va (Vatican) — detailed square emblem,
+53.9 KB at 480px and 205.1 KB at 960px; the Vatican is excluded from
+the ranking, so it is never a hero/card flag. Any other violation
+exits 1.
 
 Usage: python3 tools/audit_derivatives.py
 Requires Pillow.
 """
-
+import re
 import sys
 from pathlib import Path
 
@@ -20,62 +25,83 @@ from PIL import Image
 
 ROOT = Path(__file__).resolve().parent.parent
 FLAGS_DIR = ROOT / "web" / "static" / "flags"
+SVG_DIR = ROOT / "assets" / "flags" / "svg"
 
-# width -> (expected height, max bytes)
-LIMITS = {
-    960: (640, 160_000),
-    480: (320, 50_000),
-    240: (160, 15_000),
-    160: (107, 15_000),  # 160*2/3 = 106.67; generator rounds to 107
-}
+# width -> max bytes
+LIMITS = {960: 160_000, 480: 50_000, 240: 15_000, 160: 15_000}
+BUDGET_EXCEPTIONS = {"va"}  # see docstring
+
+
+def svg_aspect(path: Path) -> float | None:
+    text = path.read_text(errors="ignore")[:3000]
+    mw = re.search(r'\bwidth="([0-9.]+)"', text)
+    mh = re.search(r'\bheight="([0-9.]+)"', text)
+    if not mw or not mh:
+        return None
+    return float(mw.group(1)) / float(mh.group(1))
 
 
 def main() -> int:
     violations: list[str] = []
+    exceptions: list[str] = []
     by_width: dict[int, list[int]] = {w: [] for w in LIMITS}
-    codes: dict[int, set[str]] = {w: set() for w in LIMITS}
 
-    for path in sorted(FLAGS_DIR.glob("*.webp")):
-        stem = path.name.removesuffix(".webp")
-        code, _, width_s = stem.rpartition("-")
-        if not width_s.isdigit() or int(width_s) not in LIMITS:
-            violations.append(f"{path.name}: unexpected derivative name")
-            continue
-        width = int(width_s)
-        expected_h, max_bytes = LIMITS[width]
-        size = path.stat().st_size
-        by_width[width].append(size)
-        codes[width].add(code)
-        with Image.open(path) as img:
-            if img.size != (width, expected_h):
-                violations.append(
-                    f"{path.name}: dimensions {img.size}, want {(width, expected_h)}")
-        if size > max_bytes:
-            violations.append(f"{path.name}: {size} bytes > {max_bytes} budget")
+    codes = sorted(p.stem.lower() for p in SVG_DIR.glob("*.svg"))
+    if not codes:
+        print(f"No source SVGs in {SVG_DIR}")
+        return 1
 
-    all_codes = set().union(*codes.values()) if codes else set()
-    for width in LIMITS:
-        missing = all_codes - codes[width]
-        if missing:
-            violations.append(
-                f"{width}px: missing for {len(missing)} flags "
-                f"(e.g. {sorted(missing)[:5]})")
+    for code in codes:
+        aspect = svg_aspect(SVG_DIR / f"{code}.svg")
+        for width, max_bytes in LIMITS.items():
+            path = FLAGS_DIR / f"{code}-{width}.webp"
+            if not path.exists():
+                violations.append(f"{path.name}: missing")
+                continue
+            size = path.stat().st_size
+            by_width[width].append(size)
+            with Image.open(path) as img:
+                if img.width != width:
+                    violations.append(
+                        f"{path.name}: width {img.width}, want {width}")
+                if aspect is not None:
+                    got = img.width / img.height
+                    if abs(got - aspect) / aspect > 0.02:
+                        violations.append(
+                            f"{path.name}: aspect {got:.3f}, "
+                            f"source SVG {aspect:.3f}")
+            if size > max_bytes:
+                note = f"{path.name}: {size} bytes > {max_bytes} budget"
+                if code in BUDGET_EXCEPTIONS:
+                    exceptions.append(note)
+                else:
+                    violations.append(note)
+
+    # Nepal must carry real transparency; Switzerland must be square.
+    with Image.open(FLAGS_DIR / "np-480.webp") as img:
+        if "A" not in img.getbands() or img.getchannel("A").getextrema()[0] > 10:
+            violations.append("np-480.webp: no real transparency")
+    with Image.open(FLAGS_DIR / "ch-480.webp") as img:
+        if img.size != (480, 480):
+            violations.append(f"ch-480.webp: dimensions {img.size}, want (480, 480)")
 
     for width in sorted(LIMITS, reverse=True):
         sizes = by_width[width]
         if sizes:
             print(f"{width}px: n={len(sizes)} max={max(sizes)} B "
                   f"mean={sum(sizes) / len(sizes):.0f} B "
-                  f"total={sum(sizes) / 1e6:.2f} MB budget={LIMITS[width][1]} B")
-        else:
-            print(f"{width}px: n=0 (none present)")
-
+                  f"total={sum(sizes) / 1e6:.2f} MB budget={LIMITS[width]} B")
+    if exceptions:
+        print("\nDocumented budget exception(s):")
+        for e in exceptions:
+            print(f"  - {e}")
     if violations:
         print(f"\n{len(violations)} violation(s):")
         for v in violations:
             print(f"  - {v}")
         return 1
-    print("\nAll derivatives within budget, exact 3:2 frame.")
+    print("\nAll derivatives present, natural aspect, within budget "
+          "(documented exceptions aside).")
     return 0
 
 
