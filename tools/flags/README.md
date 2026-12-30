@@ -42,3 +42,29 @@ One set of alpha WebP files per flag at 160/240/480/960px wide,
 natural aspect, transparent outside the flag shape. The site already
 presents flags for treatment F (no border/plate, drop-shadow); when
 these assets land, only the files under `web/static/flags/` change.
+
+## Somaliland (xs) — no master in the archive
+
+`assets/flags/svg/xs.svg` is the public-domain Wikimedia Commons
+flag (File:Flag of Somaliland.svg, Government of Somaliland,
+1200x600). There is no distressed PNG master for it, so generate
+one with the same engine and texture as the other masters, then
+the derivatives:
+
+```sh
+pip install Pillow cairosvg numpy
+mkdir -p /tmp/xs-masters
+python3 tools/flags/render_flag.py \
+    --input assets/flags/svg/xs.svg \
+    --texture assets/textures/grunge_texture.jpg \
+    --output /tmp/xs-masters/xs.png --no-watermark
+python3 tools/flags/make_transparent_flags.py \
+    --masters-dir /tmp/xs-masters \
+    --svg-dir assets/flags/svg \
+    --output-dir web/static/flags --only xs
+```
+
+Expected: `xs-160/240/480/960.webp` at 2:1 (160x80 … 960x480).
+Commit those four files, then update
+`TestCountryRegistryFlagAssets` in countries_test.go to require
+zero missing assets.
