@@ -1,8 +1,8 @@
 // Command power-ranking serves the Power Ranking web app.
 //
-// PR0 skeleton: placeholder home, health/version endpoints, styled 404 and
-// static flag derivatives. No ranking logic, no database yet (see
-// docs/plan.md for the delivery sequence).
+// PR1: home screen foundation rendering a sample edition (edition.go),
+// plus health/version endpoints, styled 404 and static flag derivatives.
+// No ranking algorithm or database yet (see docs/plan.md).
 package main
 
 import (
@@ -33,7 +33,28 @@ type server struct {
 }
 
 func newServer() (*server, error) {
-	tmpl, err := template.ParseFS(webFS, "web/templates/*.html")
+	tmpl, err := template.New("").Funcs(template.FuncMap{
+		"movement": func(m int) string {
+			switch {
+			case m > 0:
+				return fmt.Sprintf("▲ %d", m)
+			case m < 0:
+				return fmt.Sprintf("▼ %d", -m)
+			default:
+				return "—"
+			}
+		},
+		"movementClass": func(m int) string {
+			switch {
+			case m > 0:
+				return "up"
+			case m < 0:
+				return "down"
+			default:
+				return "flat"
+			}
+		},
+	}).ParseFS(webFS, "web/templates/*.html")
 	if err != nil {
 		return nil, fmt.Errorf("parse templates: %w", err)
 	}
@@ -44,17 +65,11 @@ func newServer() (*server, error) {
 	return &server{templates: tmpl, static: static}, nil
 }
 
-// showcaseFlags are shown in the placeholder flag grid. They are a layout
-// proof only — no ranking, order or score is implied.
-var showcaseFlags = []string{
-	"us", "cn", "in", "gb", "fr", "de", "jp", "br",
-	"il", "ua", "tr", "kr", "au", "ca", "mx", "za",
-	"ng", "eg", "ar", "pl", "se", "ch", "np", "nz",
-}
-
 type homeData struct {
-	Version string
-	Flags   []string
+	Version  string
+	Edition  Edition
+	Sections []Section
+	Total    int
 }
 
 func (s *server) routes() http.Handler {
@@ -69,7 +84,8 @@ func (s *server) routes() http.Handler {
 
 func (s *server) home(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
-	data := homeData{Version: version, Flags: showcaseFlags}
+	ed := sampleEdition()
+	data := homeData{Version: version, Edition: ed, Sections: ed.sections(), Total: len(ed.Entries)}
 	if err := s.templates.ExecuteTemplate(w, "home.html", data); err != nil {
 		log.Printf("render home: %v", err)
 	}

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Power Ranking — who is hottest in the world right now?</title>
+<title>Power Ranking — the countries holding power right now</title>
 <meta name="description" content="A weekly ranking of countries by momentum, prominence and impact in the current news cycle.">
 <link rel="icon" type="image/webp" href="/static/flags/il-160.webp">
 <link rel="stylesheet" href="/static/css/app.css">
@@ -18,21 +18,106 @@
   </nav>
 </header>
 <main>
-  <section class="hero">
-    <h1>Who is hottest in the world right now?</h1>
-    <p class="lede">Countries ranked by momentum, prominence and impact in the
-    current news cycle — not by static size or wealth. A weekly edition with
-    exact ranks at the top, grouped buckets in the middle, and the Red Zone
-    at the bottom.</p>
-    <p class="status">First edition coming soon.</p>
+  <section class="masthead">
+    <p class="edition-label">{{.Edition.Label}} · {{.Total}} countries</p>
+    <h1>The countries holding power right now.</h1>
   </section>
-  <section class="flag-grid" aria-label="Flag preview">
-    {{range .Flags}}
-    <img src="/static/flags/{{.}}-240.webp"
-         srcset="/static/flags/{{.}}-160.webp 160w, /static/flags/{{.}}-240.webp 240w, /static/flags/{{.}}-480.webp 480w"
-         sizes="(max-width: 600px) 33vw, 200px"
-         width="240" height="160" loading="lazy" alt="Flag of {{.}}">
+
+  {{range .Sections}}
+  {{if eq .Kind "hero"}}
+  <section class="zone" data-zone="top10" aria-label="Top 10">
+    <h2 class="zone-title"><span>Top 10</span></h2>
+    {{range .Entries}}
+    <article class="hero-card">
+      <div class="rank rank-hero">{{.Rank}}</div>
+      <img class="flag flag-hero" src="/static/flags/{{.Code}}-480.webp"
+           srcset="/static/flags/{{.Code}}-240.webp 240w, /static/flags/{{.Code}}-480.webp 480w, /static/flags/{{.Code}}-960.webp 960w"
+           sizes="(max-width: 600px) 72vw, 420px" width="480" height="320"
+           fetchpriority="high" alt="Flag of {{.Name}}">
+      <div class="hero-text">
+        <h3>{{.Name}} <span class="move {{movementClass .Movement}}">{{movement .Movement}}</span></h3>
+        {{if .Cue}}<p class="cue">{{.Cue}}</p>{{end}}
+        <p class="blurb">{{.Blurb}}</p>
+      </div>
+    </article>
     {{end}}
+  </section>
+  {{else if eq .Kind "cards"}}
+  <section class="cards" data-zone="cards-2-7" aria-label="Ranks 2 to 7">
+    {{range .Entries}}
+    <article class="card">
+      <img class="flag" src="/static/flags/{{.Code}}-240.webp"
+           srcset="/static/flags/{{.Code}}-160.webp 160w, /static/flags/{{.Code}}-240.webp 240w, /static/flags/{{.Code}}-480.webp 480w"
+           sizes="(max-width: 600px) 38vw, 240px" width="240" height="160"
+           loading="lazy" alt="Flag of {{.Name}}">
+      <div class="card-text">
+        <h3><span class="rank-medallion">{{.Rank}}</span>{{.Name}} <span class="move {{movementClass .Movement}}">{{movement .Movement}}</span></h3>
+        {{if .Cue}}<p class="cue">{{.Cue}}</p>{{end}}
+        <p class="blurb">{{.Blurb}}</p>
+      </div>
+    </article>
+    {{end}}
+  </section>
+  {{else if eq .Kind "trio"}}
+  <section class="trio" data-zone="trio-8-10" aria-label="Ranks 8 to 10">
+    {{range .Entries}}
+    <article class="card card-trio">
+      <img class="flag" src="/static/flags/{{.Code}}-240.webp"
+           srcset="/static/flags/{{.Code}}-160.webp 160w, /static/flags/{{.Code}}-240.webp 240w"
+           sizes="(max-width: 600px) 30vw, 240px" width="240" height="160"
+           loading="lazy" alt="Flag of {{.Name}}">
+      <div class="card-text">
+        <h3><span class="rank-medallion">{{.Rank}}</span>{{.Name}} <span class="move {{movementClass .Movement}}">{{movement .Movement}}</span></h3>
+        {{if .Cue}}<p class="cue">{{.Cue}}</p>{{end}}
+        <p class="blurb">{{.Blurb}}</p>
+      </div>
+    </article>
+    {{end}}
+  </section>
+  {{else if eq .Kind "rock"}}
+  <section class="zone rock" data-zone="rock-bottom" aria-label="Rock Bottom">
+    <h2 class="zone-title rock-title"><span>{{.Title}}</span></h2>
+    <p class="zone-subtitle">{{.Subtitle}}</p>
+    {{range .Entries}}
+    <article class="card rock-card">
+      <div class="rank rank-rock">{{.Rank}}</div>
+      <img class="flag" src="/static/flags/{{.Code}}-240.webp"
+           srcset="/static/flags/{{.Code}}-160.webp 160w, /static/flags/{{.Code}}-240.webp 240w, /static/flags/{{.Code}}-480.webp 480w"
+           sizes="(max-width: 600px) 38vw, 240px" width="240" height="160"
+           loading="lazy" alt="Flag of {{.Name}}">
+      <div class="card-text">
+        <h3>{{.Name}} <span class="move {{movementClass .Movement}}">{{movement .Movement}}</span></h3>
+        {{if .Cue}}<p class="cue">{{.Cue}}</p>{{end}}
+        <p class="blurb">{{.Blurb}}</p>
+      </div>
+    </article>
+    {{end}}
+  </section>
+  {{else}}
+  <section class="zone" data-zone="{{.Kind}}-{{.Title}}" aria-label="{{.Title}}">
+    <h2 class="zone-title"><span>{{.Title}}</span></h2>
+    <p class="zone-subtitle">{{.Subtitle}}</p>
+    <ul class="chips chips-{{.Kind}}">
+      {{range .Entries}}
+      <li class="chip">
+        <img class="flag flag-chip" src="/static/flags/{{.Code}}-160.webp"
+             srcset="/static/flags/{{.Code}}-160.webp 160w, /static/flags/{{.Code}}-240.webp 240w"
+             sizes="72px" width="160" height="107"
+             loading="lazy" alt="Flag of {{.Name}}">
+        <span class="chip-name">{{.Name}}</span>
+        <span class="move {{movementClass .Movement}}">{{movement .Movement}}</span>
+        {{if .Cue}}<span class="cue">{{.Cue}}</span>{{end}}
+      </li>
+      {{end}}
+    </ul>
+  </section>
+  {{end}}
+  {{end}}
+  <section class="about">
+    <h2>How to read this</h2>
+    <p>Countries are ranked by momentum, prominence and impact in the
+    news cycle — not by static size. Exact at the top, grouped in
+    between, Rock Bottom at the end. {{.Edition.Note}}</p>
   </section>
 </main>
 <footer class="site-footer">

@@ -3,12 +3,12 @@
 A momentum-driven global power ranking for geopolitics and geography fans.
 Countries are ranked by prominence, impact and momentum in the current news
 cycle — not by static size or wealth — in a weekly edition with exact ranks
-at the top, grouped buckets in the middle, and the Red Zone at the bottom.
+at the top, grouped buckets in the middle, and Rock Bottom at the bottom.
 
 Planned MVP tabs:
 
 1. **Official Ranking** — the weekly edition: exact Top 10, exact Bottom 5
-   (the Red Zone), buckets in between.
+   (Rock Bottom), buckets in between.
 2. **Conflicts** — active conflicts with community stance voting.
 3. **Users' Power Ranking** — the crowd ranking aggregated from submitted
    Top 5 ballots.
@@ -17,11 +17,13 @@ The full product and technical plan is `docs/plan.md`.
 
 ## Status
 
-PR0 skeleton: a Go monolith (`net/http` + `html/template`, embedded
-templates/static, hand-written CSS — no Tailwind, Node or CDN in the app)
-serving a placeholder home, `/healthz`, `/version`, a styled 404 and the
-committed flag derivatives. No ranking logic or database yet; see the
-delivery sequence in `docs/plan.md`.
+PR1 home foundation: a Go monolith (`net/http` + `html/template`,
+embedded templates/static, hand-written CSS — no Tailwind, Node or CDN
+in the app) rendering the Official Ranking home screen from a labelled
+sample edition (`edition.go`, mock data): exact Top 10, Knocking on the
+Door, The Chasing Pack, buckets, On the Edge and Rock Bottom. No ranking
+algorithm or database yet; see `docs/specs/pr1-home.md` and the delivery
+sequence in `docs/plan.md`.
 
 ## Run
 
