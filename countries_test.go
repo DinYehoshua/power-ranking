@@ -6,18 +6,19 @@ import (
 	"testing"
 )
 
-// PR2 registry correctness (Din 2026-12-29): 200 entities, 185 ranked,
-// 15 micro-entities Not Ranked, Vatican excluded, six named inclusions.
+// PR2 registry correctness (Din 2026-12-29/30): 201 entities, 178
+// ranked, 23 Not Ranked (Vatican plus micro/small entities — excluded
+// from the ranking, never from the data), six named inclusions.
 func TestCountryRegistryCounts(t *testing.T) {
-	if len(Countries) != 200 {
-		t.Fatalf("registry has %d entities, want 200", len(Countries))
+	if len(Countries) != 201 {
+		t.Fatalf("registry has %d entities, want 201", len(Countries))
 	}
 	ranked := RankedCountries()
-	if len(ranked) != 185 {
-		t.Fatalf("ranked %d, want 185", len(ranked))
+	if len(ranked) != 178 {
+		t.Fatalf("ranked %d, want 178", len(ranked))
 	}
-	if got := len(Countries) - len(ranked); got != 15 {
-		t.Fatalf("not ranked %d, want 15", got)
+	if got := len(Countries) - len(ranked); got != 23 {
+		t.Fatalf("not ranked %d, want 23", got)
 	}
 }
 
@@ -51,8 +52,21 @@ func TestCountryRegistryInclusionsAndExclusion(t *testing.T) {
 			t.Fatalf("inclusion %q (%s) should be ranked", code, c.Name)
 		}
 	}
-	if _, ok := CountryByCode("va"); ok {
-		t.Fatal("Vatican (va) must be excluded")
+	// Excluded from the ranking, never from the data (Din 2026-12-30):
+	// the Vatican is in the registry, Not Ranked, with its own page.
+	va, ok := CountryByCode("va")
+	if !ok {
+		t.Fatal("Vatican (va) must be in the registry")
+	}
+	if va.Ranked {
+		t.Fatal("Vatican (va) must be Not Ranked")
+	}
+	// Borderline small entities Din moved out of the ranking 2026-12-30.
+	for _, code := range []string{"bb", "ki", "ws", "st", "sc", "lc", "vu"} {
+		c, ok := CountryByCode(code)
+		if !ok || c.Ranked {
+			t.Fatalf("%q (%s) should be in the registry, Not Ranked", code, c.Name)
+		}
 	}
 }
 

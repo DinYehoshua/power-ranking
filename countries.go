@@ -1,11 +1,14 @@
 package main
 
-// Country registry (Din 2026-12-29, PR2): the final entity list the
-// ranking runs on. 200 entities: the 193 UN member states plus
-// Palestine (UN observer), Vatican excluded, plus Taiwan, Kosovo,
+// Country registry (Din 2026-12-29/30, PR2): the final entity list the
+// ranking runs on. 201 entities: the 193 UN member states plus both
+// UN observers (Palestine and the Vatican), plus Taiwan, Kosovo,
 // Western Sahara, Somaliland, Greenland and Puerto Rico.
 //
-// 185 entities are ranked. 15 micro-entities are Not Ranked
+// "Excluded" never means deleted (Din 2026-12-30): an entity that is
+// not in the ranking is still in the data, with its own country page.
+// 178 entities are ranked. 23 are Not Ranked — the Vatican plus 22
+// micro/small entities
 // (Ranked=false): they stay in the registry with their own country
 // pages and can return to the ranking later; flipping one boolean
 // is the whole change. The ranked set may narrow toward ~130 later
@@ -39,7 +42,7 @@ var Countries = []Country{
 	{Code: "bs", Name: "Bahamas", Ranked: true},
 	{Code: "bh", Name: "Bahrain", Ranked: true},
 	{Code: "bd", Name: "Bangladesh", Ranked: true},
-	{Code: "bb", Name: "Barbados", Ranked: true},
+	{Code: "bb", Name: "Barbados", Ranked: false},
 	{Code: "by", Name: "Belarus", Ranked: true},
 	{Code: "be", Name: "Belgium", Ranked: true},
 	{Code: "bz", Name: "Belize", Ranked: true},
@@ -114,7 +117,7 @@ var Countries = []Country{
 	{Code: "jo", Name: "Jordan", Ranked: true},
 	{Code: "kz", Name: "Kazakhstan", Ranked: true},
 	{Code: "ke", Name: "Kenya", Ranked: true},
-	{Code: "ki", Name: "Kiribati", Ranked: true},
+	{Code: "ki", Name: "Kiribati", Ranked: false},
 	{Code: "xk", Name: "Kosovo", Ranked: true},
 	{Code: "kw", Name: "Kuwait", Ranked: true},
 	{Code: "kg", Name: "Kyrgyzstan", Ranked: true},
@@ -173,15 +176,15 @@ var Countries = []Country{
 	{Code: "ru", Name: "Russia", Ranked: true},
 	{Code: "rw", Name: "Rwanda", Ranked: true},
 	{Code: "kn", Name: "Saint Kitts and Nevis", Ranked: false},
-	{Code: "lc", Name: "Saint Lucia", Ranked: true},
+	{Code: "lc", Name: "Saint Lucia", Ranked: false},
 	{Code: "vc", Name: "Saint Vincent and the Grenadines", Ranked: false},
-	{Code: "ws", Name: "Samoa", Ranked: true},
+	{Code: "ws", Name: "Samoa", Ranked: false},
 	{Code: "sm", Name: "San Marino", Ranked: false},
-	{Code: "st", Name: "Sao Tome and Principe", Ranked: true},
+	{Code: "st", Name: "Sao Tome and Principe", Ranked: false},
 	{Code: "sa", Name: "Saudi Arabia", Ranked: true},
 	{Code: "sn", Name: "Senegal", Ranked: true},
 	{Code: "rs", Name: "Serbia", Ranked: true},
-	{Code: "sc", Name: "Seychelles", Ranked: true},
+	{Code: "sc", Name: "Seychelles", Ranked: false},
 	{Code: "sl", Name: "Sierra Leone", Ranked: true},
 	{Code: "sg", Name: "Singapore", Ranked: true},
 	{Code: "sk", Name: "Slovakia", Ranked: true},
@@ -218,7 +221,8 @@ var Countries = []Country{
 	{Code: "us", Name: "United States", Ranked: true},
 	{Code: "uy", Name: "Uruguay", Ranked: true},
 	{Code: "uz", Name: "Uzbekistan", Ranked: true},
-	{Code: "vu", Name: "Vanuatu", Ranked: true},
+	{Code: "vu", Name: "Vanuatu", Ranked: false},
+	{Code: "va", Name: "Vatican", Ranked: false},
 	{Code: "ve", Name: "Venezuela", Ranked: true},
 	{Code: "vn", Name: "Vietnam", Ranked: true},
 	{Code: "eh", Name: "Western Sahara", Ranked: true},

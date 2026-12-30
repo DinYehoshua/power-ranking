@@ -7,19 +7,21 @@ database, no UI change.
 
 ## The list
 
-- 193 UN member states + Palestine (UN observer) = 194.
-- Vatican excluded (the other UN observer).
+- 193 UN member states + both UN observers (Palestine, Vatican) = 195.
 - Plus six inclusions: Taiwan, Kosovo, Western Sahara, Somaliland,
   Greenland, Puerto Rico.
-- **Total: 200 entities.**
-- **185 ranked.** 15 micro-entities are **Not Ranked** — the smallest
-  by population: Andorra, Antigua and Barbuda, Dominica, Grenada,
-  Liechtenstein, Marshall Islands, Micronesia, Monaco, Nauru, Palau,
-  Saint Kitts and Nevis, Saint Vincent and the Grenadines, San Marino,
-  Tonga, Tuvalu. They stay in the registry (own country pages later)
-  and can return by flipping one boolean. Borderline just above the
-  line, still ranked: Seychelles, Kiribati, Saint Lucia, Barbados,
-  Samoa, Sao Tome and Principe, Vanuatu.
+- **Total: 201 entities.**
+- **"Excluded" never means deleted** (Din 2026-12-30): an entity that
+  is not in the ranking is still in the data, with its own country
+  page. The Vatican is in the registry, **Not Ranked**.
+- **178 ranked, 23 Not Ranked**: the Vatican plus the 22 smallest
+  entities — Andorra, Antigua and Barbuda, Barbados, Dominica,
+  Grenada, Kiribati, Liechtenstein, Marshall Islands, Micronesia,
+  Monaco, Nauru, Palau, Saint Kitts and Nevis, Saint Lucia, Saint
+  Vincent and the Grenadines, Samoa, San Marino, Sao Tome and
+  Principe, Seychelles, Tonga, Tuvalu, Vanuatu. (Din moved the last
+  seven borderline entities out of the ranking on 2026-12-30.) They
+  stay in the registry and can return by flipping one boolean.
 - The ranked set may narrow toward ~130 later based on how the site
   looks and behaves (Din 2026-12-29).
 
@@ -37,9 +39,9 @@ database, no UI change.
 
 | # | Criterion | Check |
 |---|-----------|-------|
-| 1 | Exactly 200 entities, 185 ranked, 15 Not Ranked | `TestCountryRegistryCounts` |
+| 1 | Exactly 201 entities, 178 ranked, 23 Not Ranked | `TestCountryRegistryCounts` |
 | 2 | Codes and names unique; registry sorted by name | `TestCountryRegistryUniqueAndSorted` |
-| 3 | Six inclusions + Palestine present and ranked; Vatican absent | `TestCountryRegistryInclusionsAndExclusion` |
+| 3 | Six inclusions + Palestine present and ranked; Vatican present, Not Ranked; borderline seven Not Ranked | `TestCountryRegistryInclusionsAndExclusion` |
 | 4 | Flag asset exists for every entity except the pinned `xs` gap | `TestCountryRegistryFlagAssets` |
 | 5 | Sample edition uses only ranked registry entities, names match | `TestSampleEditionUsesRegistry` |
 | 6 | `go vet` clean, `go test ./...` pass, CI green | CI |
