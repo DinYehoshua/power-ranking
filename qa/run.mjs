@@ -22,6 +22,8 @@
 //   - Top-10 flags inset from page/card edges, never edge-to-edge;
 //     chip flags fully inside their pill; flags never crop (contain);
 //     shape-following outline + lift shadow present (Din 2026-12-30)
+//   - rank medallion beside the name on cards/trio, card flags
+//     top-aligned in their slot (Din 2026-12-30, variant A)
 // Screenshots land in QA_OUT (default qa/artifacts). Exits 1 on any failure.
 //
 // Usage: cd qa && npm install && npm run qa
@@ -140,6 +142,19 @@ async function checkPage(browser, viewport, urlPath, label) {
       flagBoxShadow: flagStyle?.boxShadow,
       flagFilter: flagStyle?.filter,
       flagObjectFits: [...new Set(imgs.map((i) => getComputedStyle(i).objectFit))],
+      cardFlagPositions: [...new Set(
+        [...document.querySelectorAll(".cards .flag, .trio .flag")]
+          .map((i) => getComputedStyle(i).objectPosition))],
+      medallions: [...document.querySelectorAll(".rank-medallion")].map((m) => ({
+        text: m.textContent.trim(),
+        // Medallion sits in the name row, below its flag, never on it.
+        belowFlag: (() => {
+          const card = m.closest(".card");
+          const f = card ? card.querySelector(".flag") : null;
+          return !!(f && m.getBoundingClientRect().top >=
+            f.getBoundingClientRect().bottom - 1);
+        })(),
+      })),
       heroFlagInset: heroFlagRect
         ? Math.min(heroFlagRect.left, window.innerWidth - heroFlagRect.right)
         : null,
@@ -295,6 +310,15 @@ async function main() {
       }
       if (r.cardFlagMinInset === null || r.cardFlagMinInset < 4) {
         failures.push(`${tag}: card flag min inset ${r.cardFlagMinInset}px, want >= 4`);
+      }
+      // Rank medallion beside the name, flags top-aligned (Din
+      // 2026-12-30, variant A): 6 cards + 3 trio, each below its flag.
+      if (r.medallions.length !== 9 ||
+          r.medallions.some((m) => !m.belowFlag || !/^\d+$/.test(m.text))) {
+        failures.push(`${tag}: rank medallions ${JSON.stringify(r.medallions)}`);
+      }
+      if (JSON.stringify(r.cardFlagPositions) !== '["50% 0%"]') {
+        failures.push(`${tag}: card flag object-position ${JSON.stringify(r.cardFlagPositions)}, want top-aligned ["50% 0%"]`);
       }
       // Chip flags fully inside their pill (Din 2026-12-30).
       if (r.chipFlagMinInset === null || r.chipFlagMinInset < 3) {

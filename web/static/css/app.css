@@ -88,7 +88,7 @@ main { max-width: 960px; margin: 0 auto; padding: 0.6rem 1.1rem 3rem; }
 /* Top-10 flags breathe: inset from the page/card edges, not edge-to-edge
    (Din 2026-12-30). Hero keeps its natural aspect. */
 .flag-hero { width: min(90%, 520px); max-width: 520px; margin: 0 auto; aspect-ratio: auto; }
-.card .flag { width: calc(100% - 10px); margin-inline: auto; }
+.card .flag { width: calc(100% - 10px); margin-inline: auto; object-position: top center; }
 .rank { font-size: 2rem; font-weight: 700; color: var(--accent); line-height: 1; }
 .rank-hero { font-size: 3.6rem; }
 .hero-text h3 { font-size: 2rem; margin: 0.6rem 0 0.2rem; }
@@ -98,18 +98,24 @@ main { max-width: 960px; margin: 0 auto; padding: 0.6rem 1.1rem 3rem; }
 
 .cards { display: grid; grid-template-columns: 1fr 1fr; gap: 1.4rem 1.2rem; margin-top: 1.6rem; }
 .card { position: relative; }
-.card .rank { position: absolute; top: -0.9rem; left: -0.2rem; z-index: 1;
-  background:
-    radial-gradient(ellipse at 50% -10%, rgba(138, 109, 47, 0.14), transparent 60%),
-    radial-gradient(ellipse at 50% 115%, rgba(138, 59, 30, 0.08), transparent 55%),
-    var(--paper); padding: 0 0.35rem; font-size: 1.7rem; }
-.card-text h3 { margin: 0.55rem 0 0.1rem; font-size: 1.2rem; }
+/* Rank medallion beside the name (Din 2026-12-30, variant A): brass
+   double-ring seal, same position regardless of flag shape — a corner
+   rank would float beside narrow flags and cover the flag. Card flags
+   top-align in their slot so a row starts on one line; differing flag
+   heights (UK 2:1 beside Ukraine 3:2) show only at the bottom. */
+.card-text h3 { margin: 0.55rem 0 0.1rem; font-size: 1.2rem;
+  display: flex; align-items: center; gap: 0.35rem; flex-wrap: nowrap; }
+.rank-medallion { flex: none; width: 1.45rem; height: 1.45rem; border-radius: 50%;
+  display: inline-grid; place-items: center; font-size: 0.88rem; font-weight: 700;
+  color: var(--ink); background: radial-gradient(circle at 35% 30%, var(--paper-2), #e7d9b8);
+  border: 1px solid var(--brass);
+  box-shadow: inset 0 0 0 2px var(--paper-2), inset 0 0 0 3px var(--rule),
+    0 1px 3px rgba(43, 33, 24, 0.25); }
 .card .blurb { margin-left: 0; font-size: 0.95rem; }
 
 .trio { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin-top: 1.8rem; }
 .card-trio .card-text h3 { font-size: 1.02rem; }
 .card-trio .blurb { font-size: 0.85rem; }
-.card-trio .rank { font-size: 1.4rem; }
 
 .move { font-family: system-ui, sans-serif; font-size: 0.8rem; font-weight: 700; white-space: nowrap; }
 .move.up { color: var(--up); } .move.down { color: var(--down); } .move.flat { color: var(--muted); }
@@ -164,7 +170,7 @@ main { max-width: 960px; margin: 0 auto; padding: 0.6rem 1.1rem 3rem; }
 @media (max-width: 600px) {
   .tab { font-size: 0.66rem; letter-spacing: 0.02em; padding: 0.5rem 0.1rem; }
   .cards { gap: 1.2rem 0.8rem; }
-  .card-text h3 { font-size: 1.05rem; }
+  .card-text h3 { font-size: 1.02rem; }
   .trio { gap: 0.6rem; }
   .card-trio .blurb { display: none; }
   .rock-card { grid-template-columns: 2.6rem 110px 1fr; gap: 0.7rem; }

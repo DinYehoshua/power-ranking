@@ -46,13 +46,12 @@
   <section class="cards" data-zone="cards-2-7" aria-label="Ranks 2 to 7">
     {{range .Entries}}
     <article class="card">
-      <div class="rank">{{.Rank}}</div>
       <img class="flag" src="/static/flags/{{.Code}}-240.webp"
            srcset="/static/flags/{{.Code}}-160.webp 160w, /static/flags/{{.Code}}-240.webp 240w, /static/flags/{{.Code}}-480.webp 480w"
            sizes="(max-width: 600px) 38vw, 240px" width="240" height="160"
            loading="lazy" alt="Flag of {{.Name}}">
       <div class="card-text">
-        <h3>{{.Name}} <span class="move {{movementClass .Movement}}">{{movement .Movement}}</span></h3>
+        <h3><span class="rank-medallion">{{.Rank}}</span>{{.Name}} <span class="move {{movementClass .Movement}}">{{movement .Movement}}</span></h3>
         {{if .Cue}}<p class="cue">{{.Cue}}</p>{{end}}
         <p class="blurb">{{.Blurb}}</p>
       </div>
@@ -63,13 +62,12 @@
   <section class="trio" data-zone="trio-8-10" aria-label="Ranks 8 to 10">
     {{range .Entries}}
     <article class="card card-trio">
-      <div class="rank">{{.Rank}}</div>
       <img class="flag" src="/static/flags/{{.Code}}-240.webp"
            srcset="/static/flags/{{.Code}}-160.webp 160w, /static/flags/{{.Code}}-240.webp 240w"
            sizes="(max-width: 600px) 30vw, 240px" width="240" height="160"
            loading="lazy" alt="Flag of {{.Name}}">
       <div class="card-text">
-        <h3>{{.Name}} <span class="move {{movementClass .Movement}}">{{movement .Movement}}</span></h3>
+        <h3><span class="rank-medallion">{{.Rank}}</span>{{.Name}} <span class="move {{movementClass .Movement}}">{{movement .Movement}}</span></h3>
         {{if .Cue}}<p class="cue">{{.Cue}}</p>{{end}}
         <p class="blurb">{{.Blurb}}</p>
       </div>

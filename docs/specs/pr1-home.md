@@ -71,7 +71,9 @@ yet.
 | 15 | Chip flags fully inside their pill (>= 3px inset every side), never escaping/clipped by the ellipse (Din 2026-12-30) | QA harness inset assertion | see PR |
 | 16 | Flags never crop (`object-fit: contain` everywhere); shape-following outline + lift shadow (>= 5 drop-shadow layers) so flags read as plates on paper, not glued flat (Din 2026-12-30) | QA harness computed-style assertions | see PR |
 
-Din's review comments become permanent generic QA checks (criteria 7–16),
+| 17 | Rank on cards/trio is a brass medallion beside the name (same position regardless of flag shape, never on the flag); card flags top-align in their slot so rows start on one line (Din 2026-12-30, variant A) | QA harness medallion + object-position assertions | see PR |
+
+Din's review comments become permanent generic QA checks (criteria 7–17),
 so the same note never has to be given twice.
 
 ## Out of scope
